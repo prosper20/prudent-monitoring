@@ -1,12 +1,43 @@
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { AuthProvider } from "@/auth/AuthContext";
+import { ProtectedRoute } from "@/components/ProtectedRoute";
+import LoginPage from "@/pages/LoginPage";
+import TransactionsPage from "@/pages/TransactionsPage";
+import TransactionDetailPage from "@/pages/TransactionDetailPage";
+
 export default function App() {
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex items-center justify-center">
-      <div className="text-center">
-        <h1 className="text-3xl font-bold">Prudent Monitoring</h1>
-        <p className="mt-2 text-slate-600">
-          Transaction monitoring &amp; portfolio intelligence — scaffold ready.
-        </p>
-      </div>
-    </div>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/sign-in" element={<LoginPage />} />
+          <Route
+            path="/"
+            element={
+              <ProtectedRoute>
+                <Navigate to="/transactions" replace />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/transactions"
+            element={
+              <ProtectedRoute>
+                <TransactionsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/transactions/:id"
+            element={
+              <ProtectedRoute>
+                <TransactionDetailPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }

@@ -1,0 +1,52 @@
+import type { Prisma } from "@prisma/client";
+import {
+  outstandingExposure,
+  principalRepaid,
+  procurementDeviation,
+  procurementShortfall,
+} from "../lib/dealMetrics.js";
+
+// A deal loaded with the relations the serializer reads.
+export type DealForSerialize = Prisma.DealGetPayload<{
+  include: {
+    investor: true;
+    investee: true;
+    repayments: true;
+    milestones: true;
+  };
+}>;
+
+function n(value: Prisma.Decimal | number | string | null): number | null {
+  return value === null ? null : Number(value);
+}
+
+export function serializeDeal(deal: DealForSerialize) {
+  return {
+    id: deal.id,
+    reference: deal.reference,
+    commodity: deal.commodity,
+    commercialActivity: deal.commercialActivity,
+    unit: deal.unit,
+    status: deal.status,
+    capitalDeployed: Number(deal.capitalDeployed),
+    principalRepaid: principalRepaid(deal),
+    outstandingExposure: outstandingExposure(deal),
+    expectedProcurementVolume: n(deal.expectedProcurementVolume),
+    actualProcurementVolume: n(deal.actualProcurementVolume),
+    deviationThreshold: Number(deal.deviationThreshold),
+    procurementDeviation: procurementDeviation(deal),
+    procurementShortfall: procurementShortfall(deal),
+    procurementPrice: n(deal.procurementPrice),
+    projectedSellingPrice: n(deal.projectedSellingPrice),
+    startedOn: deal.startedOn,
+    expectedCompletionOn: deal.expectedCompletionOn,
+    investor: { id: deal.investor.id, name: deal.investor.name },
+    investee: { id: deal.investee.id, name: deal.investee.name },
+    milestones: deal.milestones.map((m) => ({
+      id: m.id,
+      name: m.name,
+      targetDate: m.targetDate,
+      status: m.status,
+    })),
+  };
+}

@@ -1,4 +1,6 @@
-// Prisma schema. Models are added in the next slice (auth, transactions, seed).
+// Prisma schema — mirrors the original Rails domain.
+// The financing transaction is modelled as `Deal` (shown as "Transaction" in the
+// UI) to match the Rails decision and avoid confusion with Prisma's $transaction.
 
 generator client {
   provider = "prisma-client-js"
@@ -7,4 +9,229 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+}
+
+enum Role {
+  PRUDENT
+  INVESTOR
+  INVESTEE
+}
+
+enum DealStatus {
+  ACTIVE
+  COMPLETED
+  DEFAULTED
+}
+
+enum MilestoneStatus {
+  PENDING
+  IN_PROGRESS
+  ACHIEVED
+  MISSED
+}
+
+enum ReportStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum AlertSeverity {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum AlertSource {
+  AUTOMATED
+  MANUAL
+}
+
+enum AlertStatus {
+  OPEN
+  RESOLVED
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         Role      @default(PRUDENT)
+  investor     Investor? @relation(fields: [investorId], references: [id])
+  investorId   Int?
+  investee     Investee? @relation(fields: [investeeId], references: [id])
+  investeeId   Int?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model Investor {
+  id           Int      @id @default(autoincrement())
+  name         String
+  contactEmail String?
+  users        User[]
+  deals        Deal[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Investee {
+  id           Int      @id @default(autoincrement())
+  name         String
+  contactEmail String?
+  users        User[]
+  deals        Deal[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Deal {
+  id                        Int        @id @default(autoincrement())
+  investor                  Investor   @relation(fields: [investorId], references: [id])
+  investorId                Int
+  investee                  Investee   @relation(fields: [investeeId], references: [id])
+  investeeId                Int
+  reference                 String     @unique
+  commodity                 String
+  commercialActivity        String?
+  unit                      String     @default("metric tonnes")
+  capitalDeployed           Decimal    @default(0) @db.Decimal(15, 2)
+  expectedProcurementVolume Decimal?   @db.Decimal(15, 2)
+  actualProcurementVolume   Decimal?   @db.Decimal(15, 2)
+  deviationThreshold        Decimal    @default(10) @db.Decimal(5, 2)
+  procurementPrice          Decimal?   @db.Decimal(15, 2)
+  projectedSellingPrice     Decimal?   @db.Decimal(15, 2)
+  status                    DealStatus @default(ACTIVE)
+  startedOn                 DateTime?  @db.Date
+  expectedCompletionOn      DateTime?  @db.Date
+  createdAt                 DateTime   @default(now())
+  updatedAt                 DateTime   @updatedAt
+
+  repayments        Repayment[]
+  milestones        Milestone[]
+  monitoringReports MonitoringReport[]
+  riskAlerts        RiskAlert[]
+  recommendations   Recommendation[]
+
+  @@index([investorId])
+  @@index([investeeId])
+}
+
+model Milestone {
+  id         Int             @id @default(autoincrement())
+  deal       Deal            @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  dealId     Int
+  name       String
+  targetDate DateTime?       @db.Date
+  status     MilestoneStatus @default(PENDING)
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+
+  @@index([dealId])
+}
+
+model Repayment {
+  id         Int      @id @default(autoincrement())
+  deal       Deal     @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  dealId     Int
+  amount     Decimal  @db.Decimal(15, 2)
+  recordedOn DateTime @db.Date
+  note       String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([dealId])
+}
+
+model MonitoringReport {
+  id                   Int          @id @default(autoincrement())
+  deal                 Deal         @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  dealId               Int
+  title                String
+  observations         String?
+  findings             String?
+  status               ReportStatus @default(DRAFT)
+  reportedActualVolume Decimal?     @db.Decimal(15, 2)
+  publishedAt          DateTime?
+  verifiedBy           String?
+  evidence             Evidence[]
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+
+  @@index([dealId])
+}
+
+model Evidence {
+  id          Int              @id @default(autoincrement())
+  report      MonitoringReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  reportId    Int
+  filename    String
+  url         String
+  contentType String?
+  byteSize    Int?
+  createdAt   DateTime         @default(now())
+
+  @@index([reportId])
+}
+
+model RiskAlert {
+  id              Int              @id @default(autoincrement())
+  deal            Deal             @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  dealId          Int
+  category        String
+  title           String
+  description     String?
+  severity        AlertSeverity    @default(MEDIUM)
+  source          AlertSource      @default(AUTOMATED)
+  status          AlertStatus      @default(OPEN)
+  resolvedAt      DateTime?
+  recommendations Recommendation[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@index([dealId])
+  @@index([dealId, category, status])
+}
+
+model Recommendation {
+  id          Int        @id @default(autoincrement())
+  deal        Deal       @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  dealId      Int
+  riskAlert   RiskAlert? @relation(fields: [riskAlertId], references: [id])
+  riskAlertId Int?
+  body        String
+  createdBy   String?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([dealId])
+  @@index([riskAlertId])
+}
+
+model CommodityPrice {
+  id               Int      @id @default(autoincrement())
+  commodity        String
+  name             String?
+  price            Decimal  @db.Decimal(15, 4)
+  currency         String   @default("USD")
+  unit             String?
+  source           String
+  simulated        Boolean  @default(false)
+  change24hPercent Decimal? @db.Decimal(8, 4)
+  fetchedAt        DateTime
+  createdAt        DateTime @default(now())
+
+  @@index([commodity, fetchedAt])
+}
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  itemType  String
+  itemId    Int
+  event     String
+  whodunnit String?
+  data      Json?
+  createdAt DateTime @default(now())
+
+  @@index([itemType, itemId])
 }
