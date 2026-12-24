@@ -143,12 +143,21 @@ export interface InvestorAccess {
   transactions: string[];
 }
 
+export interface PartyRollup {
+  name: string;
+  dealCount: number;
+  outstandingExposure: number;
+  openAlerts: number;
+}
+
 export interface DashboardSummary {
   totals: DashboardTotals;
   deals: DashboardDeal[];
   openAlerts: { dealId: number; dealReference: string; title: string; severity: string; createdAt: string }[];
   recentReports: { dealId: number; dealReference: string; title: string; publishedAt: string | null }[];
   investorAccess?: InvestorAccess[];
+  byInvestor?: PartyRollup[];
+  byInvestee?: PartyRollup[];
 }
 
 // Base API path for the signed-in user's portal.

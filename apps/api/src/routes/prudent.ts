@@ -16,12 +16,14 @@ import {
 } from "../controllers/reports.js";
 import { createRecommendation } from "../controllers/recommendations.js";
 import { createRepayment } from "../controllers/repayments.js";
+import { prudentDashboard } from "../controllers/dashboards.js";
 
 // Prudent internal portal — full access.
 export const prudentRouter = Router();
 
 prudentRouter.use(asyncHandler(requireAuth), requireRole("PRUDENT"));
 
+prudentRouter.get("/", asyncHandler(prudentDashboard));
 prudentRouter.get("/transactions", asyncHandler(listTransactions));
 prudentRouter.post("/transactions", asyncHandler(createTransaction));
 prudentRouter.get("/transactions/:id", asyncHandler(showTransaction));

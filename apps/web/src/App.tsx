@@ -1,16 +1,14 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "@/auth/AuthContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
-import { useAuth } from "@/auth/AuthContext";
 import LoginPage from "@/pages/LoginPage";
 import TransactionsPage from "@/pages/TransactionsPage";
 import TransactionDetailPage from "@/pages/TransactionDetailPage";
 import DashboardPage from "@/pages/DashboardPage";
 
-// Sends each role to its landing view.
+// Every role lands on its dashboard.
 function Home() {
-  const { user } = useAuth();
-  return <Navigate to={user?.role === "PRUDENT" ? "/transactions" : "/dashboard"} replace />;
+  return <Navigate to="/dashboard" replace />;
 }
 
 export default function App() {

@@ -91,3 +91,39 @@ export async function investeeDashboard(req: Request, res: Response): Promise<vo
 
   res.json({ ...summary, investorAccess: [...byInvestor.values()] });
 }
+
+interface PartyRollup {
+  name: string;
+  dealCount: number;
+  outstandingExposure: number;
+  openAlerts: number;
+}
+
+// GET /prudent — monitoring dashboard across all transactions, with exposure
+// broken down by investor and by investee.
+export async function prudentDashboard(req: Request, res: Response): Promise<void> {
+  const summary = await portfolioSummary(req.user!);
+
+  const deals = await prisma.deal.findMany({
+    include: { investor: true, investee: true, repayments: true, riskAlerts: true },
+  });
+
+  const roll = (keyName: (d: (typeof deals)[number]) => string) => {
+    const map = new Map<string, PartyRollup>();
+    for (const d of deals) {
+      const name = keyName(d);
+      const entry = map.get(name) ?? { name, dealCount: 0, outstandingExposure: 0, openAlerts: 0 };
+      entry.dealCount += 1;
+      entry.outstandingExposure += outstandingExposure(d);
+      entry.openAlerts += d.riskAlerts.filter((a) => a.status === "OPEN").length;
+      map.set(name, entry);
+    }
+    return [...map.values()].sort((a, b) => b.outstandingExposure - a.outstandingExposure);
+  };
+
+  res.json({
+    ...summary,
+    byInvestor: roll((d) => d.investor.name),
+    byInvestee: roll((d) => d.investee.name),
+  });
+}

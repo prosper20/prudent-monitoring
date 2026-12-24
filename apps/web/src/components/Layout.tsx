@@ -21,7 +21,7 @@ export function Layout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-y-2 px-4 py-3">
           <Link to="/" className="flex items-center gap-2">
             <span className="text-lg font-bold">Prudent Monitoring</span>
             {user && (
@@ -31,12 +31,10 @@ export function Layout({ children }: { children: ReactNode }) {
             )}
           </Link>
           {user && (
-            <div className="flex items-center gap-4 text-sm">
-              {user.role !== "PRUDENT" && (
-                <Link to="/dashboard" className="font-medium text-slate-600 hover:text-slate-900">
-                  Dashboard
-                </Link>
-              )}
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+              <Link to="/dashboard" className="font-medium text-slate-600 hover:text-slate-900">
+                Dashboard
+              </Link>
               <Link to="/transactions" className="font-medium text-slate-600 hover:text-slate-900">
                 Transactions
               </Link>
