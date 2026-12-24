@@ -7,6 +7,7 @@ import { formatNaira, formatDate, titleCase } from "@/lib/format";
 import { ReportsSection } from "@/components/ReportsSection";
 import { RiskAlertsSection } from "@/components/RiskAlertsSection";
 import { RecommendationsSection } from "@/components/RecommendationsSection";
+import { RepaymentsSection } from "@/components/RepaymentsSection";
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (
@@ -98,6 +99,13 @@ export default function TransactionDetailPage() {
           </ul>
         )}
       </div>
+
+      <RepaymentsSection
+        dealId={t.id}
+        repayments={t.repayments}
+        outstanding={t.outstandingExposure}
+        onChanged={loadTransaction}
+      />
 
       <RiskAlertsSection alerts={t.riskAlerts} />
 

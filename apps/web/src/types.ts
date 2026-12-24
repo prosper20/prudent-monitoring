@@ -41,6 +41,13 @@ export interface Recommendation {
   createdAt: string;
 }
 
+export interface Repayment {
+  id: number;
+  amount: number;
+  recordedOn: string;
+  note: string | null;
+}
+
 export interface Transaction {
   id: number;
   reference: string;
@@ -65,6 +72,7 @@ export interface Transaction {
   milestones: Milestone[];
   riskAlerts: RiskAlert[];
   recommendations: Recommendation[];
+  repayments: Repayment[];
 }
 
 export interface Evidence {

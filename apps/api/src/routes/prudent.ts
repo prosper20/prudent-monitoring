@@ -14,6 +14,7 @@ import {
   showReport,
 } from "../controllers/reports.js";
 import { createRecommendation } from "../controllers/recommendations.js";
+import { createRepayment } from "../controllers/repayments.js";
 
 // Prudent internal portal — full access.
 export const prudentRouter = Router();
@@ -39,3 +40,6 @@ prudentRouter.get("/transactions/:id/reports/:reportId", asyncHandler(showReport
 
 // Risk mitigation recommendations (visible to both parties via the deal payload).
 prudentRouter.post("/transactions/:id/recommendations", asyncHandler(createRecommendation));
+
+// Repayments (reduce outstanding exposure; settling the deal completes it).
+prudentRouter.post("/transactions/:id/repayments", asyncHandler(createRepayment));

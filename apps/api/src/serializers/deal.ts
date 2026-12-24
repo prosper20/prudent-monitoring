@@ -74,5 +74,14 @@ export function serializeDeal(deal: DealForSerialize) {
         riskAlertId: r.riskAlertId,
         createdAt: r.createdAt,
       })),
+    repayments: deal.repayments
+      .slice()
+      .sort((a, b) => b.recordedOn.getTime() - a.recordedOn.getTime())
+      .map((r) => ({
+        id: r.id,
+        amount: Number(r.amount),
+        recordedOn: r.recordedOn,
+        note: r.note,
+      })),
   };
 }
