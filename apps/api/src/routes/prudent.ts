@@ -4,6 +4,7 @@ import { asyncHandler } from "../lib/asyncHandler.js";
 import { uploadEvidence } from "../lib/uploads.js";
 import {
   createTransaction,
+  listParties,
   listTransactions,
   priceHistory,
   showTransaction,
@@ -24,6 +25,7 @@ export const prudentRouter = Router();
 prudentRouter.use(asyncHandler(requireAuth), requireRole("PRUDENT"));
 
 prudentRouter.get("/", asyncHandler(prudentDashboard));
+prudentRouter.get("/parties", asyncHandler(listParties));
 prudentRouter.get("/transactions", asyncHandler(listTransactions));
 prudentRouter.post("/transactions", asyncHandler(createTransaction));
 prudentRouter.get("/transactions/:id", asyncHandler(showTransaction));

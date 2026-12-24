@@ -41,6 +41,15 @@ export async function showTransaction(req: Request, res: Response): Promise<void
   res.json({ transaction: serializeDeal(deal, price) });
 }
 
+// GET /prudent/parties — investor/investee options for the new-transaction form.
+export async function listParties(_req: Request, res: Response): Promise<void> {
+  const [investors, investees] = await Promise.all([
+    prisma.investor.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } }),
+    prisma.investee.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } }),
+  ]);
+  res.json({ investors, investees });
+}
+
 // GET /{portal}/transactions/:id/price-history — history for the deal's commodity.
 export async function priceHistory(req: Request, res: Response): Promise<void> {
   const deal = await prisma.deal.findUnique({ where: { id: Number(req.params.id) } });
@@ -127,7 +136,10 @@ export async function createTransaction(req: Request, res: Response): Promise<vo
     res.status(201).json({ transaction: serializeDeal(deal) });
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
-      res.status(422).json({ error: "Reference has already been taken" });
+      res.status(422).json({
+        error: "Reference has already been taken",
+        details: { fieldErrors: { reference: ["Reference has already been taken"] } },
+      });
       return;
     }
     throw err;

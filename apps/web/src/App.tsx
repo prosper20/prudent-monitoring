@@ -5,6 +5,7 @@ import LoginPage from "@/pages/LoginPage";
 import TransactionsPage from "@/pages/TransactionsPage";
 import TransactionDetailPage from "@/pages/TransactionDetailPage";
 import DashboardPage from "@/pages/DashboardPage";
+import NewTransactionPage from "@/pages/NewTransactionPage";
 
 // Every role lands on its dashboard.
 function Home() {
@@ -38,6 +39,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <TransactionsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/transactions/new"
+            element={
+              <ProtectedRoute>
+                <NewTransactionPage />
               </ProtectedRoute>
             }
           />
