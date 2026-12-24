@@ -8,6 +8,7 @@ import { ReportsSection } from "@/components/ReportsSection";
 import { RiskAlertsSection } from "@/components/RiskAlertsSection";
 import { RecommendationsSection } from "@/components/RecommendationsSection";
 import { RepaymentsSection } from "@/components/RepaymentsSection";
+import { MarketPriceCard } from "@/components/MarketPriceCard";
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (
@@ -99,6 +100,8 @@ export default function TransactionDetailPage() {
           </ul>
         )}
       </div>
+
+      <MarketPriceCard commodity={t.commodity} price={t.marketPrice} />
 
       <RepaymentsSection
         dealId={t.id}

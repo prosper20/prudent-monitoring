@@ -48,10 +48,23 @@ export interface Repayment {
   note: string | null;
 }
 
+export interface MarketPrice {
+  price: number;
+  currency: string;
+  unit: string;
+  source: string;
+  simulated: boolean;
+  stale: boolean;
+  change24hPercent: number | null;
+  fetchedAt: string;
+}
+
 export interface Transaction {
   id: number;
   reference: string;
   commodity: string;
+  commoditySlug: string;
+  marketPrice: MarketPrice | null;
   commercialActivity: string | null;
   unit: string;
   status: "ACTIVE" | "COMPLETED" | "DEFAULTED";

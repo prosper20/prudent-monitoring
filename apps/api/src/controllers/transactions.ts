@@ -3,6 +3,8 @@ import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "../db.js";
 import { canViewDeal, dealsVisibleTo } from "../lib/access.js";
+import { commoditySlug } from "../lib/commodities.js";
+import { latestPriceFor, latestPrices } from "../services/fetchCommodityPrices.js";
 import { serializeDeal } from "../serializers/deal.js";
 
 const dealInclude = {
@@ -21,7 +23,10 @@ export async function listTransactions(req: Request, res: Response): Promise<voi
     include: dealInclude,
     orderBy: { createdAt: "desc" },
   });
-  res.json({ transactions: deals.map(serializeDeal) });
+  const prices = await latestPrices();
+  res.json({
+    transactions: deals.map((d) => serializeDeal(d, prices.get(commoditySlug(d.commodity)) ?? null)),
+  });
 }
 
 // GET /{portal}/transactions/:id — single deal, re-authorised per record.
@@ -32,7 +37,8 @@ export async function showTransaction(req: Request, res: Response): Promise<void
     res.status(404).json({ error: "Transaction not found" });
     return;
   }
-  res.json({ transaction: serializeDeal(deal) });
+  const price = await latestPriceFor(commoditySlug(deal.commodity));
+  res.json({ transaction: serializeDeal(deal, price) });
 }
 
 const milestoneSchema = z.object({
