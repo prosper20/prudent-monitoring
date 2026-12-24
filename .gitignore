@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Env (never commit real secrets)
+.env
+.env.*
+!.env.example
+
+# Build output
+dist/
+apps/web/dist/
+*.tsbuildinfo
+
+# Prisma
+apps/api/prisma/*.db
+
+# Uploads (local disk evidence in dev)
+apps/api/uploads/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

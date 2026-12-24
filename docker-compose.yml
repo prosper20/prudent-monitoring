@@ -1,0 +1,14 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: prudent
+      POSTGRES_PASSWORD: prudent
+      POSTGRES_DB: prudent_monitoring
+    ports:
+      - "5433:5432"
+    volumes:
+      - prudent_pgdata:/var/lib/postgresql/data
+
+volumes:
+  prudent_pgdata:
