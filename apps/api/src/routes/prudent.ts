@@ -7,7 +7,12 @@ import {
   listTransactions,
   showTransaction,
 } from "../controllers/transactions.js";
-import { createReport, listReports, showReport } from "../controllers/reports.js";
+import {
+  createReport,
+  listReports,
+  publishReportAction,
+  showReport,
+} from "../controllers/reports.js";
 
 // Prudent internal portal — full access.
 export const prudentRouter = Router();
@@ -24,5 +29,9 @@ prudentRouter.post(
   "/transactions/:id/reports",
   uploadEvidence.array("evidence"),
   asyncHandler(createReport),
+);
+prudentRouter.post(
+  "/transactions/:id/reports/:reportId/publish",
+  asyncHandler(publishReportAction),
 );
 prudentRouter.get("/transactions/:id/reports/:reportId", asyncHandler(showReport));

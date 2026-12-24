@@ -11,19 +11,10 @@ const PASSWORD = "password";
 
 async function main() {
   console.log("Clearing existing data...");
-  // Children first; most cascade, but delete explicitly for a clean reseed.
-  await prisma.recommendation.deleteMany();
-  await prisma.riskAlert.deleteMany();
-  await prisma.evidence.deleteMany();
-  await prisma.monitoringReport.deleteMany();
-  await prisma.repayment.deleteMany();
-  await prisma.milestone.deleteMany();
-  await prisma.deal.deleteMany();
-  await prisma.user.deleteMany();
-  await prisma.investor.deleteMany();
-  await prisma.investee.deleteMany();
-  await prisma.commodityPrice.deleteMany();
-  await prisma.auditLog.deleteMany();
+  // Truncate with RESTART IDENTITY so IDs are deterministic across reseeds.
+  await prisma.$executeRawUnsafe(
+    `TRUNCATE TABLE "Recommendation","RiskAlert","Evidence","MonitoringReport","Repayment","Milestone","Deal","User","Investor","Investee","CommodityPrice","AuditLog" RESTART IDENTITY CASCADE;`,
+  );
 
   // --- Investors & Investees ---
   const investorA = await prisma.investor.create({ data: { name: "Investor A", contactEmail: "investor.a@example.com" } });

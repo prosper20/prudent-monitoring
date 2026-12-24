@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/auth/AuthContext";
@@ -21,13 +21,15 @@ export default function TransactionDetailPage() {
   const [t, setT] = useState<Transaction | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  const loadTransaction = useCallback(() => {
     if (!user) return;
     api
       .get<{ transaction: Transaction }>(`${portalBase(user.role)}/transactions/${id}`)
       .then((r) => setT(r.transaction))
       .catch((e) => setError(e instanceof ApiError ? e.message : "Error"));
   }, [user, id]);
+
+  useEffect(loadTransaction, [loadTransaction]);
 
   if (error) return <p className="text-red-600">{error}</p>;
   if (!t) return <p className="text-slate-500">Loading…</p>;
@@ -95,7 +97,7 @@ export default function TransactionDetailPage() {
         )}
       </div>
 
-      <ReportsSection dealId={t.id} />
+      <ReportsSection dealId={t.id} onChanged={loadTransaction} />
     </div>
   );
 }

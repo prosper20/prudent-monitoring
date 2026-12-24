@@ -5,6 +5,7 @@ import { canSeeDrafts, canViewDeal } from "../lib/access.js";
 import { recordAudit, auditTrailFor } from "../lib/audit.js";
 import { evidenceUrl } from "../lib/uploads.js";
 import { serializeReport } from "../serializers/report.js";
+import { PublishError, publishReport } from "../services/publishReport.js";
 
 // Loads a deal the current user may view, or sends 404.
 async function loadVisibleDeal(req: Request, res: Response) {
@@ -97,6 +98,37 @@ export async function createReport(req: Request, res: Response): Promise<void> {
 
   const audit = await auditTrailFor("MonitoringReport", [report.id]);
   res.status(201).json({ report: serializeReport(report, audit) });
+}
+
+// POST /prudent/transactions/:id/reports/:reportId/publish
+export async function publishReportAction(req: Request, res: Response): Promise<void> {
+  const deal = await loadVisibleDeal(req, res);
+  if (!deal) return;
+
+  const report = await prisma.monitoringReport.findFirst({
+    where: { id: Number(req.params.reportId), dealId: deal.id },
+  });
+  if (!report) {
+    res.status(404).json({ error: "Report not found" });
+    return;
+  }
+
+  try {
+    await publishReport({ reportId: report.id, verifiedBy: req.user!.email });
+  } catch (err) {
+    if (err instanceof PublishError) {
+      res.status(err.status).json({ error: err.message });
+      return;
+    }
+    throw err;
+  }
+
+  const updated = await prisma.monitoringReport.findUnique({
+    where: { id: report.id },
+    include: { evidence: true },
+  });
+  const audit = await auditTrailFor("MonitoringReport", [report.id]);
+  res.json({ report: serializeReport(updated!, audit) });
 }
 
 // GET /{portal}/transactions/:id/reports/:reportId

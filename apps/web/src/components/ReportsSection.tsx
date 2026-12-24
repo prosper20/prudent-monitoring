@@ -20,14 +20,21 @@ function StatusBadge({ status }: { status: MonitoringReport["status"] }) {
   );
 }
 
-export function ReportsSection({ dealId }: { dealId: number }) {
+export function ReportsSection({
+  dealId,
+  onChanged,
+}: {
+  dealId: number;
+  onChanged?: () => void;
+}) {
   const { user } = useAuth();
   const base = user ? portalBase(user.role) : "/prudent";
-  const canCreate = user?.role === "PRUDENT";
+  const canManage = user?.role === "PRUDENT";
 
   const [reports, setReports] = useState<MonitoringReport[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
+  const [publishingId, setPublishingId] = useState<number | null>(null);
 
   function load() {
     api
@@ -37,11 +44,22 @@ export function ReportsSection({ dealId }: { dealId: number }) {
   }
   useEffect(load, [base, dealId]);
 
+  async function publish(reportId: number) {
+    setPublishingId(reportId);
+    try {
+      await api.post(`${base}/transactions/${dealId}/reports/${reportId}/publish`);
+      load();
+      onChanged?.(); // Published volume changes the deal's metrics.
+    } finally {
+      setPublishingId(null);
+    }
+  }
+
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-5">
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-semibold text-slate-700">Monitoring reports</h2>
-        {canCreate && (
+        {canManage && (
           <button
             onClick={() => setShowForm((v) => !v)}
             className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-slate-100"
@@ -51,7 +69,7 @@ export function ReportsSection({ dealId }: { dealId: number }) {
         )}
       </div>
 
-      {showForm && canCreate && (
+      {showForm && canManage && (
         <ReportForm
           base={base}
           dealId={dealId}
@@ -75,7 +93,18 @@ export function ReportsSection({ dealId }: { dealId: number }) {
                   <span className="font-medium text-slate-900">{r.title}</span>
                   <StatusBadge status={r.status} />
                 </div>
-                <span className="text-xs text-slate-400">{formatDate(r.createdAt)}</span>
+                <div className="flex items-center gap-3">
+                  {canManage && r.status === "DRAFT" && (
+                    <button
+                      onClick={() => publish(r.id)}
+                      disabled={publishingId === r.id}
+                      className="rounded-md bg-emerald-600 px-3 py-1 text-xs font-medium text-white hover:bg-emerald-500 disabled:opacity-50"
+                    >
+                      {publishingId === r.id ? "Publishing…" : "Publish"}
+                    </button>
+                  )}
+                  <span className="text-xs text-slate-400">{formatDate(r.createdAt)}</span>
+                </div>
               </div>
               {r.observations && <p className="mt-2 text-sm text-slate-600">{r.observations}</p>}
               {r.findings && (
