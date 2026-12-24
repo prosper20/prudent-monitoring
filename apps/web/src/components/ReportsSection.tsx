@@ -40,6 +40,7 @@ export function ReportsSection({
     api
       .get<{ reports: MonitoringReport[] }>(`${base}/transactions/${dealId}/reports`)
       .then((r) => setReports(r.reports))
+      .catch(() => setReports([]))
       .finally(() => setLoading(false));
   }
   useEffect(load, [base, dealId]);
