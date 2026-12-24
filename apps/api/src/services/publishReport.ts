@@ -1,5 +1,6 @@
 import { prisma } from "../db.js";
 import { recordAudit } from "../lib/audit.js";
+import { evaluateRisk } from "./evaluateRisk.js";
 
 export class PublishError extends Error {
   status: number;
@@ -36,6 +37,8 @@ export async function publishReport(params: { reportId: number; verifiedBy: stri
         where: { id: report.dealId },
         data: { actualProcurementVolume: report.reportedActualVolume },
       });
+      // Re-run automated risk detection against the freshly verified volume.
+      await evaluateRisk(report.dealId, tx);
     }
 
     await recordAudit({

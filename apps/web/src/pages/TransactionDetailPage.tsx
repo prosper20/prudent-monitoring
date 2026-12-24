@@ -5,6 +5,7 @@ import { useAuth } from "@/auth/AuthContext";
 import { portalBase, type Transaction } from "@/types";
 import { formatNaira, formatDate, titleCase } from "@/lib/format";
 import { ReportsSection } from "@/components/ReportsSection";
+import { RiskAlertsSection } from "@/components/RiskAlertsSection";
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (
@@ -96,6 +97,8 @@ export default function TransactionDetailPage() {
           </ul>
         )}
       </div>
+
+      <RiskAlertsSection alerts={t.riskAlerts} />
 
       <ReportsSection dealId={t.id} onChanged={loadTransaction} />
     </div>

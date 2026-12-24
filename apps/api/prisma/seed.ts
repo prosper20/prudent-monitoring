@@ -5,6 +5,7 @@
 import { PrismaClient } from "@prisma/client";
 import { hashPassword } from "../src/lib/auth.js";
 import { outstandingExposure } from "../src/lib/dealMetrics.js";
+import { evaluateRisk } from "../src/services/evaluateRisk.js";
 
 const prisma = new PrismaClient();
 const PASSWORD = "password";
@@ -79,6 +80,12 @@ async function main() {
     },
   });
 
+  // --- Automated risk detection (raises Alpha's 20% > 10% shortfall alert) ---
+  for (const d of await prisma.deal.findMany()) {
+    await evaluateRisk(d.id, prisma);
+  }
+  const openAlerts = await prisma.riskAlert.count({ where: { status: "OPEN" } });
+
   // --- Report expected figures from the brief ---
   const dealsA = await prisma.deal.findMany({ where: { investorId: investorA.id }, include: { repayments: true } });
   const dealsB = await prisma.deal.findMany({ where: { investorId: investorB.id }, include: { repayments: true } });
@@ -89,6 +96,7 @@ async function main() {
   console.log(`  Investor A exposure: ${exposureA.toLocaleString()} (expected 130,000,000)`);
   console.log(`  Investor B exposure: ${exposureB.toLocaleString()} (expected 50,000,000)`);
   console.log(`  Alpha outstanding:   ${outstandingExposure(dealAlpha).toLocaleString()} (expected 80,000,000)`);
+  console.log(`  Open risk alerts:    ${openAlerts} (expected 1)`);
   console.log(`  Logins: admin@prudent.test / investor.a@prudent.test / investor.b@prudent.test / alpha@prudent.test (password: ${PASSWORD})`);
 }
 

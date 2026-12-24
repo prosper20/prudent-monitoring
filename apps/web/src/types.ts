@@ -21,6 +21,18 @@ export interface Milestone {
   status: "PENDING" | "IN_PROGRESS" | "ACHIEVED" | "MISSED";
 }
 
+export interface RiskAlert {
+  id: number;
+  category: string;
+  title: string;
+  description: string | null;
+  severity: "LOW" | "MEDIUM" | "HIGH";
+  source: "AUTOMATED" | "MANUAL";
+  status: "OPEN" | "RESOLVED";
+  resolvedAt: string | null;
+  createdAt: string;
+}
+
 export interface Transaction {
   id: number;
   reference: string;
@@ -43,6 +55,7 @@ export interface Transaction {
   investor: Party;
   investee: Party;
   milestones: Milestone[];
+  riskAlerts: RiskAlert[];
 }
 
 export interface Evidence {
