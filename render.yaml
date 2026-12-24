@@ -1,0 +1,27 @@
+# Render blueprint for the Express API. The web app deploys separately on Vercel.
+services:
+  - type: web
+    name: prudent-monitoring-api
+    runtime: node
+    plan: free
+    rootDir: .
+    buildCommand: npm ci && npm run prisma:generate --workspace=@prudent/api && npm run build --workspace=@prudent/api
+    # Apply migrations before the new version starts serving.
+    preDeployCommand: npm run prisma:deploy --workspace=@prudent/api
+    startCommand: npm run start --workspace=@prudent/api
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false # Neon connection string
+      - key: JWT_SECRET
+        generateValue: true
+      - key: FRONTEND_URL
+        sync: false # the Vercel app URL, e.g. https://prudent-monitoring.vercel.app
+      - key: COMMODITY_API_KEY
+        sync: false # optional; omit to use simulated prices
+      - key: CLOUDINARY_URL
+        sync: false # optional; omit to disable uploads in prod
+# After the first deploy, seed once from the Render shell:
+#   npm run seed --workspace=@prudent/api

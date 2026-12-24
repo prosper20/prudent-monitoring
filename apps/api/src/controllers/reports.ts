@@ -3,7 +3,7 @@ import { z } from "zod";
 import { prisma } from "../db.js";
 import { canSeeDrafts, canViewDeal } from "../lib/access.js";
 import { recordAudit, auditTrailFor } from "../lib/audit.js";
-import { evidenceUrl } from "../lib/uploads.js";
+import { persistEvidence } from "../lib/uploads.js";
 import { serializeReport } from "../serializers/report.js";
 import { PublishError, publishReport } from "../services/publishReport.js";
 
@@ -67,6 +67,7 @@ export async function createReport(req: Request, res: Response): Promise<void> {
   }
   const data = parsed.data;
   const files = (req.files as Express.Multer.File[] | undefined) ?? [];
+  const evidence = await persistEvidence(files);
 
   const report = await prisma.monitoringReport.create({
     data: {
@@ -76,14 +77,7 @@ export async function createReport(req: Request, res: Response): Promise<void> {
       findings: data.findings ?? null,
       reportedActualVolume: data.reportedActualVolume ?? null,
       status: "DRAFT",
-      evidence: {
-        create: files.map((f) => ({
-          filename: f.originalname,
-          url: evidenceUrl(f.filename),
-          contentType: f.mimetype,
-          byteSize: f.size,
-        })),
-      },
+      evidence: { create: evidence },
     },
     include: { evidence: true },
   });
