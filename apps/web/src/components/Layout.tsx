@@ -32,6 +32,11 @@ export function Layout({ children }: { children: ReactNode }) {
           </Link>
           {user && (
             <div className="flex items-center gap-4 text-sm">
+              {user.role === "INVESTOR" && (
+                <Link to="/dashboard" className="font-medium text-slate-600 hover:text-slate-900">
+                  Dashboard
+                </Link>
+              )}
               <Link to="/transactions" className="font-medium text-slate-600 hover:text-slate-900">
                 Transactions
               </Link>

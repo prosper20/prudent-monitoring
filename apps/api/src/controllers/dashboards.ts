@@ -1,0 +1,72 @@
+import type { Request, Response } from "express";
+import { prisma } from "../db.js";
+import { dealsVisibleTo } from "../lib/access.js";
+import type { AuthUser } from "../types.js";
+import { outstandingExposure, principalRepaid, procurementShortfall } from "../lib/dealMetrics.js";
+
+// Portfolio roll-up for a set of deals the user can see. Shared by the investor
+// (and, in later slices, investee and Prudent) dashboards.
+export async function portfolioSummary(user: AuthUser) {
+  const deals = await prisma.deal.findMany({
+    where: dealsVisibleTo(user),
+    include: { investor: true, investee: true, repayments: true, riskAlerts: true },
+    orderBy: { createdAt: "desc" },
+  });
+
+  const dealIds = deals.map((d) => d.id);
+  const openAlerts = deals.flatMap((d) =>
+    d.riskAlerts
+      .filter((a) => a.status === "OPEN")
+      .map((a) => ({
+        dealId: d.id,
+        dealReference: d.reference,
+        title: a.title,
+        severity: a.severity,
+        createdAt: a.createdAt,
+      })),
+  );
+
+  const recentReports = await prisma.monitoringReport.findMany({
+    where: { dealId: { in: dealIds }, status: "PUBLISHED" },
+    orderBy: { publishedAt: "desc" },
+    take: 5,
+    include: { deal: true },
+  });
+
+  const totals = {
+    dealCount: deals.length,
+    activeCount: deals.filter((d) => d.status === "ACTIVE").length,
+    completedCount: deals.filter((d) => d.status === "COMPLETED").length,
+    capitalDeployed: deals.reduce((s, d) => s + Number(d.capitalDeployed), 0),
+    principalRepaid: deals.reduce((s, d) => s + principalRepaid(d), 0),
+    outstandingExposure: deals.reduce((s, d) => s + outstandingExposure(d), 0),
+    openAlerts: openAlerts.length,
+  };
+
+  return {
+    totals,
+    deals: deals.map((d) => ({
+      id: d.id,
+      reference: d.reference,
+      investor: d.investor.name,
+      investee: d.investee.name,
+      commodity: d.commodity,
+      status: d.status,
+      outstandingExposure: outstandingExposure(d),
+      procurementShortfall: procurementShortfall(d),
+    })),
+    openAlerts: openAlerts.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()),
+    recentReports: recentReports.map((r) => ({
+      dealId: r.dealId,
+      dealReference: r.deal.reference,
+      title: r.title,
+      publishedAt: r.publishedAt,
+    })),
+  };
+}
+
+// GET /investor — portfolio dashboard for the signed-in investor.
+export async function investorDashboard(req: Request, res: Response): Promise<void> {
+  const summary = await portfolioSummary(req.user!);
+  res.json(summary);
+}

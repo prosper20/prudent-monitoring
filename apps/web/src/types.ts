@@ -117,6 +117,34 @@ export interface MonitoringReport {
   audit: AuditEntry[];
 }
 
+export interface DashboardTotals {
+  dealCount: number;
+  activeCount: number;
+  completedCount: number;
+  capitalDeployed: number;
+  principalRepaid: number;
+  outstandingExposure: number;
+  openAlerts: number;
+}
+
+export interface DashboardDeal {
+  id: number;
+  reference: string;
+  investor: string;
+  investee: string;
+  commodity: string;
+  status: "ACTIVE" | "COMPLETED" | "DEFAULTED";
+  outstandingExposure: number;
+  procurementShortfall: boolean;
+}
+
+export interface DashboardSummary {
+  totals: DashboardTotals;
+  deals: DashboardDeal[];
+  openAlerts: { dealId: number; dealReference: string; title: string; severity: string; createdAt: string }[];
+  recentReports: { dealId: number; dealReference: string; title: string; publishedAt: string | null }[];
+}
+
 // Base API path for the signed-in user's portal.
 export function portalBase(role: Role): string {
   return role === "PRUDENT" ? "/prudent" : role === "INVESTOR" ? "/investor" : "/investee";
