@@ -33,6 +33,14 @@ export interface RiskAlert {
   createdAt: string;
 }
 
+export interface Recommendation {
+  id: number;
+  body: string;
+  createdBy: string | null;
+  riskAlertId: number | null;
+  createdAt: string;
+}
+
 export interface Transaction {
   id: number;
   reference: string;
@@ -56,6 +64,7 @@ export interface Transaction {
   investee: Party;
   milestones: Milestone[];
   riskAlerts: RiskAlert[];
+  recommendations: Recommendation[];
 }
 
 export interface Evidence {

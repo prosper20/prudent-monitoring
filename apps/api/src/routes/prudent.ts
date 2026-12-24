@@ -13,6 +13,7 @@ import {
   publishReportAction,
   showReport,
 } from "../controllers/reports.js";
+import { createRecommendation } from "../controllers/recommendations.js";
 
 // Prudent internal portal — full access.
 export const prudentRouter = Router();
@@ -35,3 +36,6 @@ prudentRouter.post(
   asyncHandler(publishReportAction),
 );
 prudentRouter.get("/transactions/:id/reports/:reportId", asyncHandler(showReport));
+
+// Risk mitigation recommendations (visible to both parties via the deal payload).
+prudentRouter.post("/transactions/:id/recommendations", asyncHandler(createRecommendation));

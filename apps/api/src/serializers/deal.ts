@@ -14,6 +14,7 @@ export type DealForSerialize = Prisma.DealGetPayload<{
     repayments: true;
     milestones: true;
     riskAlerts: true;
+    recommendations: true;
   };
 }>;
 
@@ -62,6 +63,16 @@ export function serializeDeal(deal: DealForSerialize) {
         status: a.status,
         resolvedAt: a.resolvedAt,
         createdAt: a.createdAt,
+      })),
+    recommendations: deal.recommendations
+      .slice()
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+      .map((r) => ({
+        id: r.id,
+        body: r.body,
+        createdBy: r.createdBy,
+        riskAlertId: r.riskAlertId,
+        createdAt: r.createdAt,
       })),
   };
 }

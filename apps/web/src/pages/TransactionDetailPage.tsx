@@ -6,6 +6,7 @@ import { portalBase, type Transaction } from "@/types";
 import { formatNaira, formatDate, titleCase } from "@/lib/format";
 import { ReportsSection } from "@/components/ReportsSection";
 import { RiskAlertsSection } from "@/components/RiskAlertsSection";
+import { RecommendationsSection } from "@/components/RecommendationsSection";
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (
@@ -99,6 +100,13 @@ export default function TransactionDetailPage() {
       </div>
 
       <RiskAlertsSection alerts={t.riskAlerts} />
+
+      <RecommendationsSection
+        dealId={t.id}
+        recommendations={t.recommendations}
+        alerts={t.riskAlerts}
+        onChanged={loadTransaction}
+      />
 
       <ReportsSection dealId={t.id} onChanged={loadTransaction} />
     </div>

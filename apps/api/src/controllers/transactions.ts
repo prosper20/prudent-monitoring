@@ -11,6 +11,7 @@ const dealInclude = {
   repayments: true,
   milestones: true,
   riskAlerts: true,
+  recommendations: true,
 } satisfies Prisma.DealInclude;
 
 // GET /{portal}/transactions — scoped list for the current user.
