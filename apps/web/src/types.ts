@@ -138,11 +138,17 @@ export interface DashboardDeal {
   procurementShortfall: boolean;
 }
 
+export interface InvestorAccess {
+  investor: string;
+  transactions: string[];
+}
+
 export interface DashboardSummary {
   totals: DashboardTotals;
   deals: DashboardDeal[];
   openAlerts: { dealId: number; dealReference: string; title: string; severity: string; createdAt: string }[];
   recentReports: { dealId: number; dealReference: string; title: string; publishedAt: string | null }[];
+  investorAccess?: InvestorAccess[];
 }
 
 // Base API path for the signed-in user's portal.

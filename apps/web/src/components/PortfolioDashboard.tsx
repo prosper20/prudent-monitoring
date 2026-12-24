@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import type { ReactNode } from "react";
 import type { DashboardSummary } from "@/types";
 import { formatNaira, formatDate, titleCase } from "@/lib/format";
 
@@ -15,10 +16,12 @@ export function PortfolioDashboard({
   title,
   subtitle,
   summary,
+  children,
 }: {
   title: string;
   subtitle: string;
   summary: DashboardSummary;
+  children?: ReactNode;
 }) {
   const { totals, deals, openAlerts, recentReports } = summary;
 
@@ -122,6 +125,8 @@ export function PortfolioDashboard({
           </div>
         </div>
       </div>
+
+      {children}
     </div>
   );
 }

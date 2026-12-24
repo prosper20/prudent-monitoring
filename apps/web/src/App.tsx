@@ -10,7 +10,7 @@ import DashboardPage from "@/pages/DashboardPage";
 // Sends each role to its landing view.
 function Home() {
   const { user } = useAuth();
-  return <Navigate to={user?.role === "INVESTOR" ? "/dashboard" : "/transactions"} replace />;
+  return <Navigate to={user?.role === "PRUDENT" ? "/transactions" : "/dashboard"} replace />;
 }
 
 export default function App() {

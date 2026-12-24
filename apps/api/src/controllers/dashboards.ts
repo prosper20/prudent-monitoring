@@ -70,3 +70,24 @@ export async function investorDashboard(req: Request, res: Response): Promise<vo
   const summary = await portfolioSummary(req.user!);
   res.json(summary);
 }
+
+// GET /investee — dashboard for the signed-in investee, plus the list of which
+// investors have financing access to each of their transactions.
+export async function investeeDashboard(req: Request, res: Response): Promise<void> {
+  const summary = await portfolioSummary(req.user!);
+
+  const deals = await prisma.deal.findMany({
+    where: dealsVisibleTo(req.user!),
+    include: { investor: true },
+    orderBy: { createdAt: "desc" },
+  });
+
+  const byInvestor = new Map<number, { investor: string; transactions: string[] }>();
+  for (const d of deals) {
+    const entry = byInvestor.get(d.investorId) ?? { investor: d.investor.name, transactions: [] };
+    entry.transactions.push(d.reference);
+    byInvestor.set(d.investorId, entry);
+  }
+
+  res.json({ ...summary, investorAccess: [...byInvestor.values()] });
+}
