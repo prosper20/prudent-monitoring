@@ -6,7 +6,7 @@ import { PrismaClient } from "@prisma/client";
 import { hashPassword } from "../src/lib/auth.js";
 import { outstandingExposure } from "../src/lib/dealMetrics.js";
 import { evaluateRisk } from "../src/services/evaluateRisk.js";
-import { fetchCommodityPrices } from "../src/services/fetchCommodityPrices.js";
+import { backfillCommodityPrices, fetchCommodityPrices } from "../src/services/fetchCommodityPrices.js";
 
 const prisma = new PrismaClient();
 const PASSWORD = "password";
@@ -87,7 +87,8 @@ async function main() {
   }
   const openAlerts = await prisma.riskAlert.count({ where: { status: "OPEN" } });
 
-  // --- Current commodity market prices (live where a key is set, else simulated) ---
+  // --- Commodity prices: 29 days of simulated history + today's snapshot ---
+  await backfillCommodityPrices(29);
   await fetchCommodityPrices();
 
   // --- Report expected figures from the brief ---

@@ -4,7 +4,7 @@ import { z } from "zod";
 import { prisma } from "../db.js";
 import { canViewDeal, dealsVisibleTo } from "../lib/access.js";
 import { commoditySlug } from "../lib/commodities.js";
-import { latestPriceFor, latestPrices } from "../services/fetchCommodityPrices.js";
+import { latestPriceFor, latestPrices, priceHistoryFor } from "../services/fetchCommodityPrices.js";
 import { serializeDeal } from "../serializers/deal.js";
 
 const dealInclude = {
@@ -39,6 +39,28 @@ export async function showTransaction(req: Request, res: Response): Promise<void
   }
   const price = await latestPriceFor(commoditySlug(deal.commodity));
   res.json({ transaction: serializeDeal(deal, price) });
+}
+
+// GET /{portal}/transactions/:id/price-history — history for the deal's commodity.
+export async function priceHistory(req: Request, res: Response): Promise<void> {
+  const deal = await prisma.deal.findUnique({ where: { id: Number(req.params.id) } });
+  if (!deal || !canViewDeal(req.user!, deal)) {
+    res.status(404).json({ error: "Transaction not found" });
+    return;
+  }
+  const slug = commoditySlug(deal.commodity);
+  const rows = await priceHistoryFor(slug);
+  res.json({
+    commodity: deal.commodity,
+    commoditySlug: slug,
+    unit: rows[0]?.unit ?? null,
+    currency: rows[0]?.currency ?? null,
+    history: rows.map((r) => ({
+      date: r.fetchedAt,
+      price: Number(r.price),
+      simulated: r.simulated,
+    })),
+  });
 }
 
 const milestoneSchema = z.object({

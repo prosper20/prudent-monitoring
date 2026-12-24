@@ -3,6 +3,7 @@ import { env } from "../env.js";
 import {
   COMMODITY_CATALOG,
   type CommoditySpec,
+  STALE_AFTER_MS,
   simulatedChangePercent,
   simulatedPrice,
 } from "../lib/commodities.js";
@@ -87,6 +88,38 @@ export async function fetchCommodityPrices(at: Date = new Date()): Promise<Resol
   });
 
   return resolved;
+}
+
+// Seeds a deterministic simulated price series for the preceding `days` days
+// (excluding today), so the charts have history to render. Live commodities use
+// their simulated series here — there is no free historical feed.
+export async function backfillCommodityPrices(days: number, until: Date = new Date()): Promise<void> {
+  const rows = [];
+  for (let i = days; i >= 1; i--) {
+    const at = new Date(until.getTime() - i * STALE_AFTER_MS);
+    for (const spec of COMMODITY_CATALOG) {
+      rows.push({
+        commodity: spec.slug,
+        name: spec.name,
+        price: simulatedPrice(spec, at),
+        currency: spec.currency,
+        unit: spec.unit,
+        source: spec.mode === "live" ? "simulated-fallback" : "simulated",
+        simulated: true,
+        change24hPercent: simulatedChangePercent(spec, at),
+        fetchedAt: at,
+      });
+    }
+  }
+  await prisma.commodityPrice.createMany({ data: rows });
+}
+
+// Full stored history for one commodity, oldest first.
+export async function priceHistoryFor(slug: string) {
+  return prisma.commodityPrice.findMany({
+    where: { commodity: slug },
+    orderBy: { fetchedAt: "asc" },
+  });
 }
 
 // Latest stored price per commodity slug.

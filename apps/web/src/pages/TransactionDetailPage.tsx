@@ -9,6 +9,7 @@ import { RiskAlertsSection } from "@/components/RiskAlertsSection";
 import { RecommendationsSection } from "@/components/RecommendationsSection";
 import { RepaymentsSection } from "@/components/RepaymentsSection";
 import { MarketPriceCard } from "@/components/MarketPriceCard";
+import { PriceHistoryChart } from "@/components/PriceHistoryChart";
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (
@@ -102,6 +103,8 @@ export default function TransactionDetailPage() {
       </div>
 
       <MarketPriceCard commodity={t.commodity} price={t.marketPrice} />
+
+      <PriceHistoryChart dealId={t.id} />
 
       <RepaymentsSection
         dealId={t.id}

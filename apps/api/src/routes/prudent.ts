@@ -5,6 +5,7 @@ import { uploadEvidence } from "../lib/uploads.js";
 import {
   createTransaction,
   listTransactions,
+  priceHistory,
   showTransaction,
 } from "../controllers/transactions.js";
 import {
@@ -24,6 +25,7 @@ prudentRouter.use(asyncHandler(requireAuth), requireRole("PRUDENT"));
 prudentRouter.get("/transactions", asyncHandler(listTransactions));
 prudentRouter.post("/transactions", asyncHandler(createTransaction));
 prudentRouter.get("/transactions/:id", asyncHandler(showTransaction));
+prudentRouter.get("/transactions/:id/price-history", asyncHandler(priceHistory));
 
 // Monitoring reports (drafts created here; publishing arrives in a later slice).
 prudentRouter.get("/transactions/:id/reports", asyncHandler(listReports));
