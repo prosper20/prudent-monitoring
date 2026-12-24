@@ -3,6 +3,7 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import { env } from "./env.js";
 import "./types.js";
+import { UPLOAD_DIR, UPLOAD_ROUTE } from "./lib/uploads.js";
 import { authRouter } from "./routes/auth.js";
 import { prudentRouter } from "./routes/prudent.js";
 import { investorRouter } from "./routes/investor.js";
@@ -23,6 +24,9 @@ export function createApp(): Express {
   app.get("/health", (_req, res) => {
     res.json({ status: "ok", service: "prudent-monitoring-api" });
   });
+
+  // Serve evidence uploads (local dev storage).
+  app.use(UPLOAD_ROUTE, express.static(UPLOAD_DIR));
 
   app.use("/auth", authRouter);
   app.use("/prudent", prudentRouter);

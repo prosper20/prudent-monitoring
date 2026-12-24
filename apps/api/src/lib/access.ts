@@ -28,3 +28,9 @@ export function canViewDeal(
   if (user.role === "INVESTEE") return deal.investeeId === user.investeeId;
   return false;
 }
+
+// Drafts are internal to Prudent; investor/investee portals only ever see
+// published reports (ported from Rails' PublishedReports finder).
+export function canSeeDrafts(user: AuthUser): boolean {
+  return user.role === "PRUDENT";
+}

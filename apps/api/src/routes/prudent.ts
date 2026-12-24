@@ -1,11 +1,13 @@
 import { Router } from "express";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 import { asyncHandler } from "../lib/asyncHandler.js";
+import { uploadEvidence } from "../lib/uploads.js";
 import {
   createTransaction,
   listTransactions,
   showTransaction,
 } from "../controllers/transactions.js";
+import { createReport, listReports, showReport } from "../controllers/reports.js";
 
 // Prudent internal portal — full access.
 export const prudentRouter = Router();
@@ -15,3 +17,12 @@ prudentRouter.use(asyncHandler(requireAuth), requireRole("PRUDENT"));
 prudentRouter.get("/transactions", asyncHandler(listTransactions));
 prudentRouter.post("/transactions", asyncHandler(createTransaction));
 prudentRouter.get("/transactions/:id", asyncHandler(showTransaction));
+
+// Monitoring reports (drafts created here; publishing arrives in a later slice).
+prudentRouter.get("/transactions/:id/reports", asyncHandler(listReports));
+prudentRouter.post(
+  "/transactions/:id/reports",
+  uploadEvidence.array("evidence"),
+  asyncHandler(createReport),
+);
+prudentRouter.get("/transactions/:id/reports/:reportId", asyncHandler(showReport));

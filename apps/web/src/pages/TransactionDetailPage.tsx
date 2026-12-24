@@ -4,6 +4,7 @@ import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/auth/AuthContext";
 import { portalBase, type Transaction } from "@/types";
 import { formatNaira, formatDate, titleCase } from "@/lib/format";
+import { ReportsSection } from "@/components/ReportsSection";
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (
@@ -93,6 +94,8 @@ export default function TransactionDetailPage() {
           </ul>
         )}
       </div>
+
+      <ReportsSection dealId={t.id} />
     </div>
   );
 }

@@ -45,6 +45,35 @@ export interface Transaction {
   milestones: Milestone[];
 }
 
+export interface Evidence {
+  id: number;
+  filename: string;
+  url: string;
+  contentType: string | null;
+  byteSize: number | null;
+}
+
+export interface AuditEntry {
+  event: string;
+  whodunnit: string | null;
+  createdAt: string;
+}
+
+export interface MonitoringReport {
+  id: number;
+  dealId: number;
+  title: string;
+  observations: string | null;
+  findings: string | null;
+  status: "DRAFT" | "PUBLISHED";
+  reportedActualVolume: number | null;
+  publishedAt: string | null;
+  verifiedBy: string | null;
+  createdAt: string;
+  evidence: Evidence[];
+  audit: AuditEntry[];
+}
+
 // Base API path for the signed-in user's portal.
 export function portalBase(role: Role): string {
   return role === "PRUDENT" ? "/prudent" : role === "INVESTOR" ? "/investor" : "/investee";
