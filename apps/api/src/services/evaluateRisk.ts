@@ -1,7 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "../db.js";
 import { recordAudit } from "../lib/audit.js";
-import { procurementDeviation, procurementShortfall } from "../lib/dealMetrics.js";
+import { procurementRisk } from "../lib/dealMetrics.js";
 
 export const PROCUREMENT_DEVIATION = "procurement_deviation";
 
@@ -21,10 +21,10 @@ export async function evaluateRisk(
     where: { dealId, category: PROCUREMENT_DEVIATION, status: "OPEN" },
   });
 
-  if (procurementShortfall(deal)) {
-    const deviation = procurementDeviation(deal) ?? 0;
+  const risk = procurementRisk(deal);
+  if (risk.shouldAlert) {
+    const { deviation, severity } = risk;
     const threshold = Number(deal.deviationThreshold);
-    const severity = deviation >= threshold * 2 ? "HIGH" : "MEDIUM";
     const title = `Procurement shortfall of ${deviation}%`;
     const description =
       `Verified procurement volume is ${deviation}% below plan, ` +

@@ -78,6 +78,13 @@ export interface Transaction {
   procurementShortfall: boolean;
   procurementPrice: number | null;
   projectedSellingPrice: number | null;
+  economics: {
+    procurementPrice: number | null;
+    projectedSellingPrice: number | null;
+    unitMargin: number | null;
+    grossProfit: number | null;
+    marginPercent: number | null;
+  };
   startedOn: string | null;
   expectedCompletionOn: string | null;
   investor: Party;

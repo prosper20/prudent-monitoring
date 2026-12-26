@@ -8,6 +8,8 @@ import { ReportsSection } from "@/components/ReportsSection";
 import { RiskAlertsSection } from "@/components/RiskAlertsSection";
 import { RecommendationsSection } from "@/components/RecommendationsSection";
 import { RepaymentsSection } from "@/components/RepaymentsSection";
+import { MilestonesSection } from "@/components/MilestonesSection";
+import { DealEconomics } from "@/components/DealEconomics";
 import { MarketPriceCard } from "@/components/MarketPriceCard";
 import { PriceHistoryChart } from "@/components/PriceHistoryChart";
 
@@ -55,6 +57,14 @@ export default function TransactionDetailPage() {
               Procurement shortfall
             </span>
           )}
+          {user?.role === "PRUDENT" && (
+            <Link
+              to={`/transactions/${t.id}/edit`}
+              className="ml-auto rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-slate-100"
+            >
+              Edit
+            </Link>
+          )}
         </div>
         <p className="mt-1 text-slate-500">
           {t.investee.name} · {t.commodity}
@@ -83,24 +93,14 @@ export default function TransactionDetailPage() {
         </dl>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-5">
-        <h2 className="text-sm font-semibold text-slate-700">Milestones</h2>
-        {t.milestones.length === 0 ? (
-          <p className="mt-2 text-sm text-slate-400">No milestones recorded.</p>
-        ) : (
-          <ul className="mt-3 space-y-2">
-            {t.milestones.map((m) => (
-              <li key={m.id} className="flex items-center justify-between text-sm">
-                <span>{m.name}</span>
-                <span className="flex items-center gap-3 text-slate-500">
-                  <span>{formatDate(m.targetDate)}</span>
-                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs">{titleCase(m.status)}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+      <DealEconomics
+        economics={t.economics}
+        marketPrice={t.marketPrice}
+        unit={t.unit}
+        commodity={t.commodity}
+      />
+
+      <MilestonesSection dealId={t.id} milestones={t.milestones} onChanged={loadTransaction} />
 
       <MarketPriceCard commodity={t.commodity} price={t.marketPrice} />
 

@@ -1,13 +1,17 @@
 // Commodity catalogue.
-// Soft/agri + lithium are simulated (no free live feed); metals and oil are
-// fetched live from API Ninjas, with a deterministic simulated fallback.
+// Live sources: metals and oil from API Ninjas (free tier), soybeans from
+// AurumRates (free, no key). Sesame is not exchange-traded and lithium carbonate
+// has no free live feed, so both are simulated. Every live commodity has a
+// deterministic simulated fallback used when its source is unavailable.
 
 export type PriceMode = "live" | "simulated";
+export type PriceProvider = "api-ninjas" | "aurum";
 
 export interface CommoditySpec {
   slug: string;
   name: string;
-  apiName?: string; // API Ninjas identifier (live only)
+  apiName?: string; // provider identifier (live only)
+  provider?: PriceProvider; // which live source to use (default api-ninjas)
   base: number; // base price, also the fallback simulation anchor
   currency: string;
   unit: string;
@@ -16,7 +20,7 @@ export interface CommoditySpec {
 
 export const COMMODITY_CATALOG: CommoditySpec[] = [
   { slug: "sesame", name: "Sesame", base: 1850, currency: "USD", unit: "per tonne", mode: "simulated" },
-  { slug: "soybeans", name: "Soybeans", base: 430, currency: "USD", unit: "per tonne", mode: "simulated" },
+  { slug: "soybeans", name: "Soybeans", apiName: "soybeans", provider: "aurum", base: 1276, currency: "USX", unit: "per bushel", mode: "live" },
   { slug: "lithium", name: "Lithium", base: 14000, currency: "USD", unit: "per tonne", mode: "simulated" },
   { slug: "gold", name: "Gold", apiName: "gold", base: 2600, currency: "USD", unit: "per troy ounce", mode: "live" },
   { slug: "silver", name: "Silver", apiName: "silver", base: 30, currency: "USD", unit: "per troy ounce", mode: "live" },

@@ -6,6 +6,7 @@ import { recordAudit, auditTrailFor } from "../lib/audit.js";
 import { persistEvidence } from "../lib/uploads.js";
 import { serializeReport } from "../serializers/report.js";
 import { PublishError, publishReport } from "../services/publishReport.js";
+import { evaluateRisk } from "../services/evaluateRisk.js";
 
 // Loads a deal the current user may view, or sends 404.
 async function loadVisibleDeal(req: Request, res: Response) {
@@ -116,6 +117,80 @@ export async function publishReportAction(req: Request, res: Response): Promise<
     }
     throw err;
   }
+
+  const updated = await prisma.monitoringReport.findUnique({
+    where: { id: report.id },
+    include: { evidence: true },
+  });
+  const audit = await auditTrailFor("MonitoringReport", [report.id]);
+  res.json({ report: serializeReport(updated!, audit) });
+}
+
+const amendSchema = z.object({
+  title: z.string().min(1).optional(),
+  observations: z.string().optional().nullable(),
+  findings: z.string().optional().nullable(),
+  reportedActualVolume: z.coerce.number().optional().nullable(),
+});
+
+// PATCH /prudent/transactions/:id/reports/:reportId - amend a report.
+// Published records keep a traceable history: the amendment is audited, and if a
+// published report's verified volume changes, the deal metrics are re-derived.
+export async function amendReport(req: Request, res: Response): Promise<void> {
+  const deal = await loadVisibleDeal(req, res);
+  if (!deal) return;
+
+  const report = await prisma.monitoringReport.findFirst({
+    where: { id: Number(req.params.reportId), dealId: deal.id },
+  });
+  if (!report) {
+    res.status(404).json({ error: "Report not found" });
+    return;
+  }
+
+  const parsed = amendSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(422).json({ error: "Validation failed", details: parsed.error.flatten() });
+    return;
+  }
+  const d = parsed.data;
+
+  const data: {
+    title?: string;
+    observations?: string | null;
+    findings?: string | null;
+    reportedActualVolume?: number | null;
+  } = {};
+  if (d.title !== undefined) data.title = d.title;
+  if (d.observations !== undefined) data.observations = d.observations ?? null;
+  if (d.findings !== undefined) data.findings = d.findings ?? null;
+  if (d.reportedActualVolume !== undefined) data.reportedActualVolume = d.reportedActualVolume ?? null;
+
+  const volumeChanged =
+    d.reportedActualVolume !== undefined && report.status === "PUBLISHED";
+
+  await prisma.$transaction(async (tx) => {
+    await tx.monitoringReport.update({ where: { id: report.id }, data });
+
+    // A published report's verified volume is the deal's source of truth, so a
+    // change must flow back onto the deal and re-trigger risk evaluation.
+    if (volumeChanged) {
+      await tx.deal.update({
+        where: { id: deal.id },
+        data: { actualProcurementVolume: d.reportedActualVolume ?? null },
+      });
+      await evaluateRisk(deal.id, tx);
+    }
+
+    await recordAudit({
+      itemType: "MonitoringReport",
+      itemId: report.id,
+      event: "report.updated",
+      whodunnit: req.user!.email,
+      data: { fields: Object.keys(data) },
+      tx,
+    });
+  });
 
   const updated = await prisma.monitoringReport.findUnique({
     where: { id: report.id },

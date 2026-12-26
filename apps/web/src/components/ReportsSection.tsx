@@ -35,6 +35,7 @@ export function ReportsSection({
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [publishingId, setPublishingId] = useState<number | null>(null);
+  const [editingId, setEditingId] = useState<number | null>(null);
 
   function load() {
     api
@@ -104,6 +105,14 @@ export function ReportsSection({
                       {publishingId === r.id ? "Publishing…" : "Publish"}
                     </button>
                   )}
+                  {canManage && (
+                    <button
+                      onClick={() => setEditingId((cur) => (cur === r.id ? null : r.id))}
+                      className="rounded-md border border-slate-300 px-3 py-1 text-xs font-medium hover:bg-slate-100"
+                    >
+                      {editingId === r.id ? "Close" : "Amend"}
+                    </button>
+                  )}
                   <span className="text-xs text-slate-400">{formatDate(r.createdAt)}</span>
                 </div>
               </div>
@@ -152,11 +161,109 @@ export function ReportsSection({
                   </ul>
                 </div>
               )}
+
+              {canManage && editingId === r.id && (
+                <ReportEditForm
+                  base={base}
+                  dealId={dealId}
+                  report={r}
+                  onSaved={() => {
+                    setEditingId(null);
+                    load();
+                    onChanged?.(); // Amending a published volume changes the deal's metrics.
+                  }}
+                />
+              )}
             </li>
           ))}
         </ul>
       )}
     </div>
+  );
+}
+
+function ReportEditForm({
+  base,
+  dealId,
+  report,
+  onSaved,
+}: {
+  base: string;
+  dealId: number;
+  report: MonitoringReport;
+  onSaved: () => void;
+}) {
+  const [title, setTitle] = useState(report.title);
+  const [observations, setObservations] = useState(report.observations ?? "");
+  const [findings, setFindings] = useState(report.findings ?? "");
+  const [reportedActualVolume, setReportedActualVolume] = useState(
+    report.reportedActualVolume !== null ? String(report.reportedActualVolume) : "",
+  );
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  const field =
+    "mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 focus:outline-none";
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setSubmitting(true);
+    try {
+      await api.patch(`${base}/transactions/${dealId}/reports/${report.id}`, {
+        title,
+        observations: observations || null,
+        findings: findings || null,
+        reportedActualVolume: reportedActualVolume.trim() === "" ? null : Number(reportedActualVolume),
+      });
+      onSaved();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Could not amend report");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="mt-3 space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-4">
+      {error && <div className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
+      {report.status === "PUBLISHED" && (
+        <p className="text-xs text-slate-500">
+          This report is published. Changing the reported volume will update the transaction's
+          verified metrics and re-run risk detection. The amendment is recorded in the report
+          history.
+        </p>
+      )}
+      <div>
+        <label className="block text-sm font-medium text-slate-700">Title</label>
+        <input value={title} onChange={(e) => setTitle(e.target.value)} className={field} required />
+      </div>
+      <div>
+        <label className="block text-sm font-medium text-slate-700">Observations</label>
+        <textarea value={observations} onChange={(e) => setObservations(e.target.value)} rows={2} className={field} />
+      </div>
+      <div>
+        <label className="block text-sm font-medium text-slate-700">Findings</label>
+        <textarea value={findings} onChange={(e) => setFindings(e.target.value)} rows={2} className={field} />
+      </div>
+      <div>
+        <label className="block text-sm font-medium text-slate-700">Reported volume</label>
+        <input
+          type="number"
+          step="any"
+          value={reportedActualVolume}
+          onChange={(e) => setReportedActualVolume(e.target.value)}
+          className={field}
+        />
+      </div>
+      <button
+        type="submit"
+        disabled={submitting}
+        className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+      >
+        {submitting ? "Saving…" : "Save amendment"}
+      </button>
+    </form>
   );
 }
 

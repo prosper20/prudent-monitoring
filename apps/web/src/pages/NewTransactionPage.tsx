@@ -34,6 +34,105 @@ type FormValues = z.infer<typeof schema>;
 const field = "mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 focus:outline-none";
 const label = "block text-sm font-medium text-slate-700";
 
+// Inline onboarding for a new investor/investee without leaving the form.
+function PartyCreator({
+  kind,
+  onCreated,
+}: {
+  kind: "investor" | "investee";
+  onCreated: (party: Party) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  async function save() {
+    if (!name.trim()) return;
+    setSaving(true);
+    setErr(null);
+    try {
+      const path = kind === "investor" ? "/prudent/parties/investors" : "/prudent/parties/investees";
+      const res = await api.post<{ investor?: Party; investee?: Party }>(path, {
+        name,
+        contactEmail: email || null,
+      });
+      const created = res.investor ?? res.investee;
+      if (created) onCreated(created);
+      setOpen(false);
+      setName("");
+      setEmail("");
+    } catch (e) {
+      setErr(e instanceof ApiError ? e.message : "Could not create");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const mini =
+    "w-full rounded-md border border-slate-300 px-2 py-1.5 text-sm focus:border-slate-500 focus:outline-none";
+
+  if (!open) {
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="mt-1 text-xs font-medium text-slate-500 hover:text-slate-900"
+      >
+        + New {kind}
+      </button>
+    );
+  }
+
+  return (
+    <div className="mt-2 space-y-2 rounded-md border border-slate-200 bg-slate-50 p-3">
+      {err && <p className="text-xs text-red-600">{err}</p>}
+      <input
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            void save();
+          }
+        }}
+        placeholder={`${kind === "investor" ? "Investor" : "Investee"} name`}
+        className={mini}
+      />
+      <input
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            void save();
+          }
+        }}
+        placeholder="Contact email (optional)"
+        className={mini}
+      />
+      <div className="flex gap-2">
+        <button
+          type="button"
+          disabled={saving || !name.trim()}
+          onClick={save}
+          className="rounded-md bg-slate-900 px-3 py-1 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+        >
+          {saving ? "Saving…" : "Save"}
+        </button>
+        <button
+          type="button"
+          onClick={() => setOpen(false)}
+          className="rounded-md border border-slate-300 px-3 py-1 text-xs hover:bg-slate-100"
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export default function NewTransactionPage() {
   const navigate = useNavigate();
   const [parties, setParties] = useState<{ investors: Party[]; investees: Party[] }>({
@@ -47,6 +146,7 @@ export default function NewTransactionPage() {
     control,
     handleSubmit,
     setError,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -131,6 +231,13 @@ export default function NewTransactionPage() {
               ))}
             </select>
             {errFor("investorId")}
+            <PartyCreator
+              kind="investor"
+              onCreated={(p) => {
+                setParties((prev) => ({ ...prev, investors: [...prev.investors, p] }));
+                setValue("investorId", String(p.id), { shouldValidate: true });
+              }}
+            />
           </div>
           <div>
             <label className={label}>Investee</label>
@@ -141,6 +248,13 @@ export default function NewTransactionPage() {
               ))}
             </select>
             {errFor("investeeId")}
+            <PartyCreator
+              kind="investee"
+              onCreated={(p) => {
+                setParties((prev) => ({ ...prev, investees: [...prev.investees, p] }));
+                setValue("investeeId", String(p.id), { shouldValidate: true });
+              }}
+            />
           </div>
           <div>
             <label className={label}>Reference</label>

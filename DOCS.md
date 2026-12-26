@@ -29,14 +29,14 @@ Business logic lives in small, single-purpose modules rather than in route handl
 ```
 apps/api/src/
   routes/        prudent, investor, investee, auth  (role-guarded Express routers)
-  controllers/   transactions, reports, recommendations, repayments, dashboards
-  services/      publishReport, recordRepayment, evaluateRisk, fetchCommodityPrices
+  controllers/   transactions, reports, recommendations, repayments, parties, milestones, dashboards
+  services/      publishReport, recordRepayment, evaluateRisk, evaluatePriceRisk, fetchCommodityPrices
   lib/           access (the access-control layer), dealMetrics, auth, audit, commodities, uploads
   serializers/   deal, report  (shape the JSON the API returns)
   middleware/    requireAuth, requireRole
 apps/web/src/
-  pages/         Login, Dashboard, Transactions, TransactionDetail, NewTransaction
-  components/     dashboard, reports, risk alerts, recommendations, repayments, market price, chart
+  pages/         Login, Dashboard, Transactions, TransactionDetail, NewTransaction, EditTransaction
+  components/     dashboard, reports, risk alerts, recommendations, repayments, milestones, economics, market price, chart
   auth/          AuthContext (session + role)
 ```
 
@@ -55,13 +55,15 @@ a report's verified volume onto the deal, so unverified data never affects verif
 Publishing runs in a Prisma `$transaction` and writes an `AuditLog` entry; the audit trail
 records creation, verification and amendments.
 
-**Dynamic calculations.** Outstanding exposure, principal repaid and procurement deviation
-are always derived from the underlying records (repayments, volumes) in `dealMetrics` -
-never stored.
+**Dynamic calculations.** Outstanding exposure, principal repaid, procurement deviation and the
+projected economics (unit margin, gross profit and margin %) are always derived from the
+underlying records in `dealMetrics`, never stored.
 
-**Automated risk.** `evaluateRisk` flags a procurement shortfall when the deviation exceeds
-the deal's threshold. It is idempotent (no duplicate alerts) and auto-resolves when the
-shortfall clears. It runs on report publish and at seed time.
+**Automated risk.** Two idempotent engines raise and auto-resolve alerts without manual
+intervention. `evaluateRisk` flags a procurement shortfall when the deviation exceeds the deal's
+threshold (on report publish and at seed time). `evaluatePriceRisk` flags an adverse commodity
+price movement when a commodity's 24h fall exceeds a threshold (on each market-data refresh).
+Each keeps a single open alert per deal and resolves it when conditions recover.
 
 ![Automated risk detection](docs/images/risk-flow.png)
 
@@ -74,25 +76,32 @@ Cookie-authenticated; every route is role-guarded. Paths are namespaced per port
 - `GET /{portal}/transactions`, `GET /{portal}/transactions/:id`
 - `GET /{portal}/transactions/:id/reports` (published only for investor/investee)
 - `GET /{portal}/transactions/:id/price-history`
-- Prudent-only writes: `POST /prudent/transactions`, `.../reports`,
-  `.../reports/:id/publish`, `.../recommendations`, `.../repayments`, `GET /prudent/parties`
+- Prudent-only writes:
+  - transactions: `POST /prudent/transactions`, `PATCH /prudent/transactions/:id`
+  - parties: `GET /prudent/parties`, `POST /prudent/parties/investors`, `POST /prudent/parties/investees`
+  - milestones: `POST /prudent/transactions/:id/milestones`, `PATCH .../milestones/:milestoneId`
+  - reports: `POST .../reports`, `PATCH .../reports/:reportId`, `POST .../reports/:reportId/publish`
+  - `POST .../recommendations`, `POST .../repayments`
 
 ## External data sources
 
-- **API Ninjas Commodity Price API** - live prices for gold, silver, WTI and Brent crude
-  (the free plan's coverage), shown with source, currency, unit, 24h change and a
-  last-updated timestamp.
-- The transaction commodities (sesame, soybeans, lithium) are not covered by the free plan,
-  so their prices are **clearly labelled as simulated** (as the brief permits), with a
-  deterministic back-filled history for the trend charts.
-- `fetchCommodityPrices` degrades gracefully: any API failure or missing key falls back to
-  labelled simulated data, and prices older than 24h are flagged as stale.
+- **API Ninjas Commodity Price API** - live prices for gold, silver, WTI and Brent crude on the
+  free tier, shown with source, currency, unit, 24h change and a last-updated timestamp.
+- **AurumRates** - live, keyless near-real-time prices for **soybeans** (one of the sample
+  commodities), added as a second source. `fetchCommodityPrices` routes each commodity to its
+  provider and persists one row per commodity per fetch.
+- **Sesame** is not exchange-traded and **lithium carbonate** has no free live feed, so both are
+  **clearly labelled as simulated** (as the brief permits), with a deterministic back-filled
+  history for the trend charts.
+- Graceful degradation: any provider failure, timeout or missing key falls back to labelled
+  simulated data, and prices older than 24h are flagged as stale.
 
 ## Deployment
 
 - **API (Render)** - `render.yaml`: `npm ci` → prisma generate → build; `preDeployCommand`
   runs `prisma migrate deploy`; health check at `/health`. Set `DATABASE_URL`, `FRONTEND_URL`,
-  and optionally `COMMODITY_API_KEY` / `CLOUDINARY_URL`; `JWT_SECRET` is generated. Seed once
+  and optionally `COMMODITY_API_KEY`, `AURUM_API_KEY` (not required) and `CLOUDINARY_URL`;
+  `JWT_SECRET` is generated. Seed once
   from the shell after the first deploy.
 - **Web (Vercel)** - `apps/web/vercel.json`: Vite build with SPA rewrites. Set `VITE_API_URL`.
 - **Cross-origin** - the API sets CORS `credentials` for the exact `FRONTEND_URL`, and session
@@ -136,20 +145,28 @@ All code was read, verified and tested manually.
   repayment history for free.
 - **Simulated pricing is explicit**, never disguised as live data.
 - **Deterministic simulated prices** (hashed by commodity + day) so charts are reproducible.
+- **Soybeans live via AurumRates; sesame and lithium simulated** - only soybeans has a free live
+  feed, so the other two are simulated and labelled rather than faked.
+- **Milestones track progress** - Prudent moves each milestone through Pending, In progress,
+  Achieved or Missed, so investors and investees genuinely monitor progress against the plan.
 
 ## Known limitations
 
-- Free API Ninjas plan covers only metals/crude, so the sample commodities use simulated prices.
-- Seed resets the database; there is no admin UI for users, and transactions are create-only
-  (no edit/delete) after creation.
-- No background jobs - commodity prices refresh via the `prices:fetch` script, not a schedule.
-- Focused test coverage (metrics, access control, commodity logic); services are verified
-  end-to-end manually rather than with DB-backed integration tests.
+- Live pricing covers metals, crude and soybeans; sesame and lithium have no free live feed and
+  are simulated (clearly labelled).
+- Seed resets the database; there is no admin UI for users, and records can be created and edited
+  but not deleted.
+- No background jobs - commodity prices and the price-movement engine refresh via the
+  `prices:fetch` script, not a schedule; adverse-price-movement alerts run against simulated data
+  for the simulated commodities.
+- Test coverage focuses on the critical pure logic (metrics, risk decisions, economics, access
+  control, commodity logic); the services are otherwise verified end-to-end manually rather than
+  with DB-backed integration tests.
 
 ## To make production-ready
 
-- Scheduled commodity price refresh (cron) and multi-source pricing.
-- Full CRUD + edit/soft-delete for transactions, users and organisations, audited.
+- Scheduled commodity price refresh (cron) to drive the price-movement engine automatically.
+- Soft-delete for transactions and parties, plus a user-management UI, all audited.
 - DB-backed integration tests for services and broader coverage, gated in CI.
 - Email/push notifications for new risk alerts and published reports.
 - Rate-limiting, pagination, and observability (error tracking, metrics).

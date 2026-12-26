@@ -4,6 +4,9 @@ import {
   principalRepaid,
   procurementDeviation,
   procurementShortfall,
+  projectedGrossProfit,
+  projectedMarginPercent,
+  projectedUnitMargin,
 } from "../lib/dealMetrics.js";
 import { commoditySlug, isStale } from "../lib/commodities.js";
 
@@ -54,6 +57,13 @@ export function serializeDeal(deal: DealForSerialize, price?: CommodityPrice | n
     procurementShortfall: procurementShortfall(deal),
     procurementPrice: n(deal.procurementPrice),
     projectedSellingPrice: n(deal.projectedSellingPrice),
+    economics: {
+      procurementPrice: n(deal.procurementPrice),
+      projectedSellingPrice: n(deal.projectedSellingPrice),
+      unitMargin: projectedUnitMargin(deal),
+      grossProfit: projectedGrossProfit(deal),
+      marginPercent: projectedMarginPercent(deal),
+    },
     startedOn: deal.startedOn,
     expectedCompletionOn: deal.expectedCompletionOn,
     investor: { id: deal.investor.id, name: deal.investor.name },

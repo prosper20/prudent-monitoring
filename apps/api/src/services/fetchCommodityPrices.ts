@@ -9,6 +9,7 @@ import {
 } from "../lib/commodities.js";
 
 const API_URL = "https://api.api-ninjas.com/v1/commodityprice";
+const AURUM_URL = "https://aurumrates.com/api/v1/spot";
 
 interface ResolvedPrice {
   commodity: string;
@@ -64,12 +65,54 @@ async function fetchLive(spec: CommoditySpec, at: Date): Promise<ResolvedPrice> 
   }
 }
 
+// AurumRates: free, keyless near-real-time prices (used for soybeans). Returns
+// { data: { <name>: { price, change_pct, ... } } }. Falls back to simulated.
+async function fetchAurum(spec: CommoditySpec, at: Date): Promise<ResolvedPrice> {
+  if (!spec.apiName) return simulate(spec, at);
+
+  try {
+    const res = await fetch(`${AURUM_URL}?metals=${encodeURIComponent(spec.apiName)}`, {
+      headers: {
+        "User-Agent": "prudent-monitoring/1.0",
+        // Optional: only sent if an AurumRates key is configured (raises the quota).
+        ...(env.aurumApiKey ? { "X-API-Key": env.aurumApiKey } : {}),
+      },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) return simulate(spec, at);
+
+    const body = (await res.json()) as {
+      data?: Record<string, { price?: number; change_pct?: number | null }>;
+    };
+    const row = spec.apiName ? body.data?.[spec.apiName] : undefined;
+    if (!row || typeof row.price !== "number") return simulate(spec, at);
+
+    return {
+      commodity: spec.slug,
+      name: spec.name,
+      price: row.price,
+      currency: spec.currency,
+      unit: spec.unit,
+      source: "aurumrates",
+      simulated: false,
+      change24hPercent: typeof row.change_pct === "number" ? row.change_pct : null,
+    };
+  } catch {
+    return simulate(spec, at);
+  }
+}
+
+// Dispatches a live commodity to its provider.
+function fetchLivePrice(spec: CommoditySpec, at: Date): Promise<ResolvedPrice> {
+  return spec.provider === "aurum" ? fetchAurum(spec, at) : fetchLive(spec, at);
+}
+
 // Fetches every catalogued commodity (live where possible, simulated otherwise)
 // and persists one CommodityPrice row per commodity for the given timestamp.
 export async function fetchCommodityPrices(at: Date = new Date()): Promise<ResolvedPrice[]> {
   const resolved = await Promise.all(
     COMMODITY_CATALOG.map((spec) =>
-      spec.mode === "live" ? fetchLive(spec, at) : Promise.resolve(simulate(spec, at)),
+      spec.mode === "live" ? fetchLivePrice(spec, at) : Promise.resolve(simulate(spec, at)),
     ),
   );
 
