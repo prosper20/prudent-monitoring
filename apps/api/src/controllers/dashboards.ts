@@ -65,13 +65,13 @@ export async function portfolioSummary(user: AuthUser) {
   };
 }
 
-// GET /investor — portfolio dashboard for the signed-in investor.
+// GET /investor - portfolio dashboard for the signed-in investor.
 export async function investorDashboard(req: Request, res: Response): Promise<void> {
   const summary = await portfolioSummary(req.user!);
   res.json(summary);
 }
 
-// GET /investee — dashboard for the signed-in investee, plus the list of which
+// GET /investee - dashboard for the signed-in investee, plus the list of which
 // investors have financing access to each of their transactions.
 export async function investeeDashboard(req: Request, res: Response): Promise<void> {
   const summary = await portfolioSummary(req.user!);
@@ -99,7 +99,7 @@ interface PartyRollup {
   openAlerts: number;
 }
 
-// GET /prudent — monitoring dashboard across all transactions, with exposure
+// GET /prudent - monitoring dashboard across all transactions, with exposure
 // broken down by investor and by investee.
 export async function prudentDashboard(req: Request, res: Response): Promise<void> {
   const summary = await portfolioSummary(req.user!);

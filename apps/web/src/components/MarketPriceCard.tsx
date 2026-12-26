@@ -16,7 +16,7 @@ function lastUpdated(iso: string): string {
 export function MarketPriceCard({ commodity, price }: { commodity: string; price: MarketPrice | null }) {
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-5">
-      <h2 className="text-sm font-semibold text-slate-700">Market price — {commodity}</h2>
+      <h2 className="text-sm font-semibold text-slate-700">Market price - {commodity}</h2>
 
       {!price ? (
         <p className="mt-3 text-sm text-slate-400">No market price available.</p>

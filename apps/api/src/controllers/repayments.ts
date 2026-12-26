@@ -10,7 +10,7 @@ const createSchema = z.object({
   note: z.string().optional().nullable(),
 });
 
-// POST /prudent/transactions/:id/repayments — Prudent records a repayment.
+// POST /prudent/transactions/:id/repayments - Prudent records a repayment.
 export async function createRepayment(req: Request, res: Response): Promise<void> {
   const dealId = Number(req.params.id);
   const deal = await prisma.deal.findUnique({ where: { id: dealId } });

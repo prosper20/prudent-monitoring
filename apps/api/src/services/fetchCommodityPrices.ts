@@ -59,7 +59,7 @@ async function fetchLive(spec: CommoditySpec, at: Date): Promise<ResolvedPrice> 
       change24hPercent: null,
     };
   } catch {
-    // Network error, timeout, bad payload — fall back to labelled simulated data.
+    // Network error, timeout, bad payload - fall back to labelled simulated data.
     return simulate(spec, at);
   }
 }
@@ -92,7 +92,7 @@ export async function fetchCommodityPrices(at: Date = new Date()): Promise<Resol
 
 // Seeds a deterministic simulated price series for the preceding `days` days
 // (excluding today), so the charts have history to render. Live commodities use
-// their simulated series here — there is no free historical feed.
+// their simulated series here - there is no free historical feed.
 export async function backfillCommodityPrices(days: number, until: Date = new Date()): Promise<void> {
   const rows = [];
   for (let i = days; i >= 1; i--) {

@@ -9,7 +9,7 @@ const createSchema = z.object({
   riskAlertId: z.coerce.number().int().positive().optional().nullable(),
 });
 
-// POST /prudent/transactions/:id/recommendations — Prudent attaches a mitigation
+// POST /prudent/transactions/:id/recommendations - Prudent attaches a mitigation
 // recommendation to a deal, optionally against a specific risk alert. Investors
 // and investees read them through the deal payload.
 export async function createRecommendation(req: Request, res: Response): Promise<void> {

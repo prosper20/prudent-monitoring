@@ -98,7 +98,7 @@ export function PortfolioDashboard({
                     <Link to={`/transactions/${a.dealId}`} className="font-medium text-slate-900 hover:underline">
                       {a.dealReference}
                     </Link>
-                    <span className="text-slate-500"> — {a.title}</span>
+                    <span className="text-slate-500"> - {a.title}</span>
                   </li>
                 ))}
               </ul>
@@ -116,7 +116,7 @@ export function PortfolioDashboard({
                     <Link to={`/transactions/${r.dealId}`} className="font-medium text-slate-900 hover:underline">
                       {r.dealReference}
                     </Link>
-                    <span className="text-slate-500"> — {r.title}</span>
+                    <span className="text-slate-500"> - {r.title}</span>
                     <span className="block text-xs text-slate-400">{formatDate(r.publishedAt)}</span>
                   </li>
                 ))}

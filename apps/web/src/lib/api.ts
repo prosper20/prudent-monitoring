@@ -26,7 +26,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   return body as T;
 }
 
-// Multipart POST (file uploads) — let the browser set the multipart boundary.
+// Multipart POST (file uploads) - let the browser set the multipart boundary.
 async function postForm<T>(path: string, form: FormData): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
     method: "POST",

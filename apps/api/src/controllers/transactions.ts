@@ -16,7 +16,7 @@ const dealInclude = {
   recommendations: true,
 } satisfies Prisma.DealInclude;
 
-// GET /{portal}/transactions — scoped list for the current user.
+// GET /{portal}/transactions - scoped list for the current user.
 export async function listTransactions(req: Request, res: Response): Promise<void> {
   const deals = await prisma.deal.findMany({
     where: dealsVisibleTo(req.user!),
@@ -29,7 +29,7 @@ export async function listTransactions(req: Request, res: Response): Promise<voi
   });
 }
 
-// GET /{portal}/transactions/:id — single deal, re-authorised per record.
+// GET /{portal}/transactions/:id - single deal, re-authorised per record.
 export async function showTransaction(req: Request, res: Response): Promise<void> {
   const id = Number(req.params.id);
   const deal = await prisma.deal.findUnique({ where: { id }, include: dealInclude });
@@ -41,7 +41,7 @@ export async function showTransaction(req: Request, res: Response): Promise<void
   res.json({ transaction: serializeDeal(deal, price) });
 }
 
-// GET /prudent/parties — investor/investee options for the new-transaction form.
+// GET /prudent/parties - investor/investee options for the new-transaction form.
 export async function listParties(_req: Request, res: Response): Promise<void> {
   const [investors, investees] = await Promise.all([
     prisma.investor.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } }),
@@ -50,7 +50,7 @@ export async function listParties(_req: Request, res: Response): Promise<void> {
   res.json({ investors, investees });
 }
 
-// GET /{portal}/transactions/:id/price-history — history for the deal's commodity.
+// GET /{portal}/transactions/:id/price-history - history for the deal's commodity.
 export async function priceHistory(req: Request, res: Response): Promise<void> {
   const deal = await prisma.deal.findUnique({ where: { id: Number(req.params.id) } });
   if (!deal || !canViewDeal(req.user!, deal)) {
@@ -99,7 +99,7 @@ function toDate(value?: string | null): Date | null {
   return value ? new Date(value) : null;
 }
 
-// POST /prudent/transactions — Prudent-only create (deal + milestones).
+// POST /prudent/transactions - Prudent-only create (deal + milestones).
 export async function createTransaction(req: Request, res: Response): Promise<void> {
   const parsed = createSchema.safeParse(req.body);
   if (!parsed.success) {

@@ -5,7 +5,7 @@ import { listTransactions, priceHistory, showTransaction } from "../controllers/
 import { listReports, showReport } from "../controllers/reports.js";
 import { investeeDashboard } from "../controllers/dashboards.js";
 
-// Investee portal — read-only, scoped to the investee's own business.
+// Investee portal - read-only, scoped to the investee's own business.
 export const investeeRouter = Router();
 
 investeeRouter.use(asyncHandler(requireAuth), requireRole("INVESTEE"));

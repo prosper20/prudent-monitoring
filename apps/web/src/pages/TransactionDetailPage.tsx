@@ -68,15 +68,15 @@ export default function TransactionDetailPage() {
         <Metric label="Outstanding exposure" value={formatNaira(t.outstandingExposure)} />
         <Metric
           label="Procurement deviation"
-          value={t.procurementDeviation === null ? "—" : `${t.procurementDeviation}%`}
+          value={t.procurementDeviation === null ? "-" : `${t.procurementDeviation}%`}
         />
       </div>
 
       <div className="rounded-xl border border-slate-200 bg-white p-5">
         <h2 className="text-sm font-semibold text-slate-700">Procurement</h2>
         <dl className="mt-3 grid grid-cols-2 gap-x-8 gap-y-2 text-sm md:grid-cols-3">
-          <div><dt className="text-slate-500">Expected volume</dt><dd>{t.expectedProcurementVolume ?? "—"} {t.unit}</dd></div>
-          <div><dt className="text-slate-500">Verified volume</dt><dd>{t.actualProcurementVolume ?? "—"} {t.unit}</dd></div>
+          <div><dt className="text-slate-500">Expected volume</dt><dd>{t.expectedProcurementVolume ?? "-"} {t.unit}</dd></div>
+          <div><dt className="text-slate-500">Verified volume</dt><dd>{t.actualProcurementVolume ?? "-"} {t.unit}</dd></div>
           <div><dt className="text-slate-500">Deviation threshold</dt><dd>{t.deviationThreshold}%</dd></div>
           <div><dt className="text-slate-500">Started</dt><dd>{formatDate(t.startedOn)}</dd></div>
           <div><dt className="text-slate-500">Expected completion</dt><dd>{formatDate(t.expectedCompletionOn)}</dd></div>

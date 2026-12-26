@@ -5,7 +5,7 @@ portals: **Prudent** (internal team), **Investor**, and **Investee**. Prudent re
 transactions on behalf of investees; those records are compulsorily shared with the
 authorised investor.
 
-A TypeScript rewrite of the original Rails application — same domain, access-control
+A TypeScript rewrite of the original Rails application - same domain, access-control
 rules, dynamic calculations and seed figures, on a React + Express + Prisma stack.
 
 See [DOCS.md](DOCS.md) for the architecture and technical decisions.
@@ -41,14 +41,14 @@ Visit http://localhost:5173.
 
 Copy `.env.example` to `.env` (git-ignored) to configure:
 
-- `DATABASE_URL` — local Docker Postgres by default, or a Neon connection string.
-- `JWT_SECRET` — secret used to sign session JWTs (use a long random string in production).
-- `FRONTEND_URL` — the web app origin, for CORS and cookies.
-- `COMMODITY_API_KEY` — [API Ninjas](https://api-ninjas.com) key for live commodity prices.
+- `DATABASE_URL` - local Docker Postgres by default, or a Neon connection string.
+- `JWT_SECRET` - secret used to sign session JWTs (use a long random string in production).
+- `FRONTEND_URL` - the web app origin, for CORS and cookies.
+- `COMMODITY_API_KEY` - [API Ninjas](https://api-ninjas.com) key for live commodity prices.
   Without it, prices are clearly-labelled simulated data.
-- `CLOUDINARY_URL` — Cloudinary credentials for persistent evidence uploads. Without it,
+- `CLOUDINARY_URL` - Cloudinary credentials for persistent evidence uploads. Without it,
   uploads use local disk.
-- `VITE_API_URL` — base URL of the API the web app calls.
+- `VITE_API_URL` - base URL of the API the web app calls.
 
 ## Test credentials
 

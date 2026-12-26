@@ -19,7 +19,7 @@ import { createRecommendation } from "../controllers/recommendations.js";
 import { createRepayment } from "../controllers/repayments.js";
 import { prudentDashboard } from "../controllers/dashboards.js";
 
-// Prudent internal portal — full access.
+// Prudent internal portal - full access.
 export const prudentRouter = Router();
 
 prudentRouter.use(asyncHandler(requireAuth), requireRole("PRUDENT"));

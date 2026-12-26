@@ -10,7 +10,7 @@ export function formatNaira(value: number): string {
 }
 
 export function formatDate(value: string | null): string {
-  if (!value) return "—";
+  if (!value) return "-";
   return new Date(value).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
 }
 

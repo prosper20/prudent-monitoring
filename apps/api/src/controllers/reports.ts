@@ -55,7 +55,7 @@ const createSchema = z.object({
   reportedActualVolume: z.coerce.number().optional().nullable(),
 });
 
-// POST /prudent/transactions/:id/reports — create a draft report with evidence.
+// POST /prudent/transactions/:id/reports - create a draft report with evidence.
 export async function createReport(req: Request, res: Response): Promise<void> {
   const deal = await loadVisibleDeal(req, res);
   if (!deal) return;

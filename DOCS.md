@@ -6,9 +6,9 @@
 - **Backend:** Node.js + **Express** + **TypeScript** (ESM), **Prisma** ORM, PostgreSQL.
 - **Frontend:** **React 18** + **TypeScript** + **Vite** + **Tailwind CSS**, React Router,
   react-hook-form + zod for forms, **Recharts** for price charts.
-- **Auth:** custom **JWT session** (bcrypt + httpOnly cookie) — no third-party auth library.
+- **Auth:** custom **JWT session** (bcrypt + httpOnly cookie) - no third-party auth library.
 - **Validation:** **zod** on every write (client and server).
-- **Uploads:** **Multer** — local disk in dev, **Cloudinary** in production.
+- **Uploads:** **Multer** - local disk in dev, **Cloudinary** in production.
 - **Audit history:** a lightweight `AuditLog` table.
 - **Tests:** **Vitest**. **ESLint** + `tsc` for static checks, wired into GitHub Actions CI.
 - Deployed on **Vercel** (web) + **Render** (API) + **Neon** (database).
@@ -44,7 +44,7 @@ Publishing runs in a Prisma `$transaction` and writes an `AuditLog` entry; the a
 records creation, verification and amendments.
 
 **Dynamic calculations.** Outstanding exposure, principal repaid and procurement deviation
-are always derived from the underlying records (repayments, volumes) in `dealMetrics` —
+are always derived from the underlying records (repayments, volumes) in `dealMetrics` -
 never stored.
 
 **Automated risk.** `evaluateRisk` flags a procurement shortfall when the deviation exceeds
@@ -56,7 +56,7 @@ shortfall clears. It runs on report publish and at seed time.
 Cookie-authenticated; every route is role-guarded. Paths are namespaced per portal.
 
 - `POST /auth/sign_in`, `DELETE /auth/sign_out`, `GET /auth/me`
-- `GET /prudent` · `/investor` · `/investee` — portal dashboards
+- `GET /prudent` · `/investor` · `/investee` - portal dashboards
 - `GET /{portal}/transactions`, `GET /{portal}/transactions/:id`
 - `GET /{portal}/transactions/:id/reports` (published only for investor/investee)
 - `GET /{portal}/transactions/:id/price-history`
@@ -65,7 +65,7 @@ Cookie-authenticated; every route is role-guarded. Paths are namespaced per port
 
 ## External data sources
 
-- **API Ninjas Commodity Price API** — live prices for gold, silver, WTI and Brent crude
+- **API Ninjas Commodity Price API** - live prices for gold, silver, WTI and Brent crude
   (the free plan's coverage), shown with source, currency, unit, 24h change and a
   last-updated timestamp.
 - The transaction commodities (sesame, soybeans, lithium) are not covered by the free plan,
@@ -76,12 +76,12 @@ Cookie-authenticated; every route is role-guarded. Paths are namespaced per port
 
 ## Deployment
 
-- **API (Render)** — `render.yaml`: `npm ci` → prisma generate → build; `preDeployCommand`
+- **API (Render)** - `render.yaml`: `npm ci` → prisma generate → build; `preDeployCommand`
   runs `prisma migrate deploy`; health check at `/health`. Set `DATABASE_URL`, `FRONTEND_URL`,
   and optionally `COMMODITY_API_KEY` / `CLOUDINARY_URL`; `JWT_SECRET` is generated. Seed once
   from the shell after the first deploy.
-- **Web (Vercel)** — `apps/web/vercel.json`: Vite build with SPA rewrites. Set `VITE_API_URL`.
-- **Cross-origin** — the API sets CORS `credentials` for the exact `FRONTEND_URL`, and session
+- **Web (Vercel)** - `apps/web/vercel.json`: Vite build with SPA rewrites. Set `VITE_API_URL`.
+- **Cross-origin** - the API sets CORS `credentials` for the exact `FRONTEND_URL`, and session
   cookies use `SameSite=None; Secure` in production so the Vercel app can call the Render API.
 
 ## AI tools used
@@ -97,13 +97,13 @@ _<!-- Fill in your actual hours here, e.g. ~10 hours across the build. -->_
 
 ## Key decisions and trade-offs
 
-- **Custom JWT/session auth** instead of a library (the brief suggested Auth.js) — fewer
+- **Custom JWT/session auth** instead of a library (the brief suggested Auth.js) - fewer
   moving parts for a small role-based app, and full control over the cross-origin cookie.
-- **Model named `Deal`, shown as "Transaction"** — mirrors the Rails decision and avoids
+- **Model named `Deal`, shown as "Transaction"** - mirrors the Rails decision and avoids
   confusion with Prisma's `$transaction`, while the UI keeps the brief's language.
-- **`AuditLog` table** instead of a plugin (Rails used PaperTrail) — a small, explicit trail
+- **`AuditLog` table** instead of a plugin (Rails used PaperTrail) - a small, explicit trail
   for report lifecycle events.
-- **Repayments are records, not a column** — outstanding exposure is recomputed, giving a full
+- **Repayments are records, not a column** - outstanding exposure is recomputed, giving a full
   repayment history for free.
 - **Simulated pricing is explicit**, never disguised as live data.
 - **Deterministic simulated prices** (hashed by commodity + day) so charts are reproducible.
@@ -113,7 +113,7 @@ _<!-- Fill in your actual hours here, e.g. ~10 hours across the build. -->_
 - Free API Ninjas plan covers only metals/crude, so the sample commodities use simulated prices.
 - Seed resets the database; there is no admin UI for users, and transactions are create-only
   (no edit/delete) after creation.
-- No background jobs — commodity prices refresh via the `prices:fetch` script, not a schedule.
+- No background jobs - commodity prices refresh via the `prices:fetch` script, not a schedule.
 - Focused test coverage (metrics, access control, commodity logic); services are verified
   end-to-end manually rather than with DB-backed integration tests.
 

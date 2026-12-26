@@ -8,7 +8,7 @@ async function main() {
   console.log("Fetched commodity prices:");
   for (const p of prices) {
     const tag = p.simulated ? `SIMULATED (${p.source})` : `LIVE (${p.source})`;
-    console.log(`  ${p.name.padEnd(18)} ${p.price} ${p.currency} ${p.unit} — ${tag}`);
+    console.log(`  ${p.name.padEnd(18)} ${p.price} ${p.currency} ${p.unit} - ${tag}`);
   }
 }
 
