@@ -1,6 +1,6 @@
 # Technical Documentation
 
-![Prudent Monitoring — transaction monitoring and portfolio intelligence](docs/images/hero.png)
+![Prudent Monitoring: transaction monitoring and portfolio intelligence](docs/images/hero.png)
 
 > A TypeScript monorepo delivering three role-scoped portals, verified monitoring
 > reports, and automated procurement-risk detection.
@@ -115,7 +115,7 @@ All code was read, verified and tested manually.
 
 ## Actual working hours
 
-**~10 hours** over three days (24–26 December 2026):
+**~10 hours** over three days (24 to 26 December 2026):
 
 | Day | Focus | Hours |
 | --- | --- | --- |
