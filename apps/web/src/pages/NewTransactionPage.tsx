@@ -210,17 +210,28 @@ export default function NewTransactionPage() {
           </div>
           <div className="mt-3 space-y-3">
             {fields.map((f, i) => (
-              <div key={f.id} className="flex gap-3">
-                <input
-                  {...register(`milestones.${i}.name`)}
-                  placeholder="Milestone name"
-                  className={`${field} flex-1`}
-                />
-                <input type="date" {...register(`milestones.${i}.targetDate`)} className={`${field} w-44`} />
+              <div key={f.id} className="flex items-end gap-3">
+                <div className="flex-1">
+                  <label className="block text-xs font-medium text-slate-500">Milestone name</label>
+                  <input
+                    type="text"
+                    {...register(`milestones.${i}.name`)}
+                    placeholder="e.g. Procurement complete"
+                    className={field}
+                  />
+                </div>
+                <div className="w-44">
+                  <label className="block text-xs font-medium text-slate-500">Target date</label>
+                  <input
+                    type="date"
+                    {...register(`milestones.${i}.targetDate`)}
+                    className={field}
+                  />
+                </div>
                 <button
                   type="button"
                   onClick={() => remove(i)}
-                  className="rounded-md px-2 text-sm text-slate-400 hover:text-red-600"
+                  className="rounded-md px-2 py-2 text-sm text-slate-400 hover:text-red-600"
                 >
                   Remove
                 </button>
