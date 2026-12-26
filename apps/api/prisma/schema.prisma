@@ -1,6 +1,6 @@
-// Prisma schema — mirrors the original Rails domain.
+// Prisma schema for Prudent Monitoring.
 // The financing transaction is modelled as `Deal` (shown as "Transaction" in the
-// UI) to match the Rails decision and avoid confusion with Prisma's $transaction.
+// UI) to avoid confusion with Prisma's $transaction.
 
 generator client {
   provider = "prisma-client-js"

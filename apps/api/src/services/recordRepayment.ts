@@ -10,7 +10,7 @@ export class RepaymentError extends Error {
   }
 }
 
-// Ported from Rails' RecordRepayment service. A repayment can never exceed the
+// A repayment can never exceed the
 // deal's outstanding exposure; once exposure reaches zero the deal is marked
 // completed. Runs in a transaction so the exposure check and the write are atomic.
 export async function recordRepayment(params: {

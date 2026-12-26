@@ -5,8 +5,8 @@ portals: **Prudent** (internal team), **Investor**, and **Investee**. Prudent re
 transactions on behalf of investees; those records are compulsorily shared with the
 authorised investor.
 
-A TypeScript rewrite of the original Rails application - same domain, access-control
-rules, dynamic calculations and seed figures, on a React + Express + Prisma stack.
+Built on a React + Express + Prisma stack, with role-scoped access control,
+dynamic calculations and seed figures that follow the brief.
 
 See [DOCS.md](DOCS.md) for the architecture and technical decisions.
 

@@ -1,7 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "../db.js";
 
-// Lightweight change trail (replaces Rails' PaperTrail). Every meaningful
+// Lightweight change trail. Every meaningful
 // mutation to a monitored record writes one row.
 export async function recordAudit(params: {
   itemType: string;

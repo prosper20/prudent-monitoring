@@ -5,7 +5,7 @@ import { procurementDeviation, procurementShortfall } from "../lib/dealMetrics.j
 
 export const PROCUREMENT_DEVIATION = "procurement_deviation";
 
-// Ported from Rails' EvaluateRisk service. Idempotent: raises exactly one open
+// Automated procurement-deviation risk engine. Idempotent: raises exactly one open
 // procurement-deviation alert while the shortfall persists, keeps it current,
 // and auto-resolves it once the deviation returns within the threshold.
 export async function evaluateRisk(

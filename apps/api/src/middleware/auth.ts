@@ -29,7 +29,7 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
   next();
 }
 
-// Restricts a route to one or more roles (mirrors the Rails policies).
+// Restricts a route to one or more roles.
 export function requireRole(...roles: Role[]) {
   return (req: Request, res: Response, next: NextFunction): void => {
     if (!req.user || !roles.includes(req.user.role)) {

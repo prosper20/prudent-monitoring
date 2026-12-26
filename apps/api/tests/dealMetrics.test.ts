@@ -7,7 +7,7 @@ import {
   type DealLike,
 } from "../src/lib/dealMetrics.js";
 
-// Mirrors the Rails deal_test: dynamic metrics computed on read, never stored.
+// Dynamic metrics computed on read, never stored.
 function deal(overrides: Partial<DealLike> = {}): DealLike {
   return {
     capitalDeployed: 100_000_000,

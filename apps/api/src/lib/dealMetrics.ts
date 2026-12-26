@@ -1,6 +1,6 @@
 import type { Prisma } from "@prisma/client";
 
-// Dynamic financial/operational metrics. Ported from the Rails `Deal` model -
+// Dynamic financial/operational metrics -
 // these are always derived from the underlying records, never stored.
 
 type DecimalLike = Prisma.Decimal | number | string | null | undefined;

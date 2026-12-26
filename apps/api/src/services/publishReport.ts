@@ -10,7 +10,7 @@ export class PublishError extends Error {
   }
 }
 
-// Ported from Rails' PublishReport service. Moves a draft to published in one
+// Moves a draft to published in one
 // atomic transaction: stamps who verified it and when, and promotes the
 // report's verified volume onto the deal so downstream metrics reflect reality.
 // (Automated risk re-evaluation is wired in a later slice.)

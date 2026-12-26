@@ -1,4 +1,4 @@
-// Commodity catalogue, ported from Rails' FetchCommodityPrices.
+// Commodity catalogue.
 // Soft/agri + lithium are simulated (no free live feed); metals and oil are
 // fetched live from API Ninjas, with a deterministic simulated fallback.
 

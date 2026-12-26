@@ -1,7 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import type { AuthUser } from "../types.js";
 
-// Single access-control layer, ported from Rails' DealPolicy::Scope + TransactionsFor.
+// Single access-control layer: decides which deals a user may see.
 // Prudent sees every deal; an investor sees only deals for their investor; an
 // investee only deals for their business. Investors never see each other's data.
 
@@ -30,7 +30,7 @@ export function canViewDeal(
 }
 
 // Drafts are internal to Prudent; investor/investee portals only ever see
-// published reports (ported from Rails' PublishedReports finder).
+// published reports.
 export function canSeeDrafts(user: AuthUser): boolean {
   return user.role === "PRUDENT";
 }

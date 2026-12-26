@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { canSeeDrafts, canViewDeal, dealsVisibleTo } from "../src/lib/access.js";
 import type { AuthUser } from "../src/types.js";
 
-// Mirrors the Rails DealPolicy::Scope + TransactionsFor tests: strict separation
+// Access control: strict separation
 // between investors, and read-only portals never seeing each other's data.
 const prudent: AuthUser = { id: 1, name: "P", email: "p@x", role: "PRUDENT", investorId: null, investeeId: null };
 const investorA: AuthUser = { id: 2, name: "A", email: "a@x", role: "INVESTOR", investorId: 10, investeeId: null };

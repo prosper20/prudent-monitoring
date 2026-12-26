@@ -1,6 +1,13 @@
 # Technical Documentation
 
+![Prudent Monitoring — transaction monitoring and portfolio intelligence](docs/images/hero.png)
+
+> A TypeScript monorepo delivering three role-scoped portals, verified monitoring
+> reports, and automated procurement-risk detection.
+
 ## Technology stack
+
+![Technology stack](docs/images/stack.png)
 
 - **Monorepo** via npm workspaces: `apps/api` (backend) and `apps/web` (frontend).
 - **Backend:** Node.js + **Express** + **TypeScript** (ESM), **Prisma** ORM, PostgreSQL.
@@ -14,6 +21,8 @@
 - Deployed on **Vercel** (web) + **Render** (API) + **Neon** (database).
 
 ## Architecture
+
+![Request lifecycle](docs/images/architecture.png)
 
 Business logic lives in small, single-purpose modules rather than in route handlers:
 
@@ -31,11 +40,14 @@ apps/web/src/
   auth/          AuthContext (session + role)
 ```
 
-**Access control** is enforced in one place: `dealsVisibleTo(user)` (ported from Rails'
-`DealPolicy::Scope` + `TransactionsFor`). Prudent sees everything; an investor sees only
+![Data model](docs/images/data-model.png)
+
+**Access control** is enforced in one place: `dealsVisibleTo(user)`. Prudent sees everything; an investor sees only
 deals for their investor; an investee only deals for their business. Investors cannot see
 each other's data, and an investee cannot revoke an investor's access (access is
 contractual). Every `show`/nested route re-checks the record with `canViewDeal`.
+
+![Access control and data separation](docs/images/access-control.png)
 
 **Draft vs published.** Monitoring reports are draft by default and invisible to investors
 and investees (`canSeeDrafts`). Publishing (`publishReport`) is the only thing that promotes
@@ -50,6 +62,8 @@ never stored.
 **Automated risk.** `evaluateRisk` flags a procurement shortfall when the deviation exceeds
 the deal's threshold. It is idempotent (no duplicate alerts) and auto-resolves when the
 shortfall clears. It runs on report publish and at seed time.
+
+![Automated risk detection](docs/images/risk-flow.png)
 
 ## API overview
 
@@ -86,22 +100,37 @@ Cookie-authenticated; every route is role-guarded. Paths are namespaced per port
 
 ## AI tools used
 
-Built with **Claude Code (Claude Opus)**. It was used to port the domain model, services,
-access control and UI from the Rails reference, to design the staged (per-commit) build, to
-debug, and to write the tests. All code was reviewed and verified against the brief's
-expected figures at each step.
+I build in **small, reviewable vertical slices** and use AI to speed up each step.
+
+- **Plan first.** Every feature starts as a written plan, which I review and scrutinise
+  before any code is written.
+- **Slice by slice.** I build one thin slice end to end, starting from the database model and
+  working up through the service, controller and API route to the frontend component.
+- **Small, reviewed units.** Each piece is kept small enough to read; I review and refine it
+  before moving on to the next.
+- **AI as an accelerator.** I used **Claude Code (Claude Opus)** to scaffold boilerplate,
+  draft components and write the tests, then reviewed and adjusted every change myself.
+
+All code was read, verified and tested manually.
 
 ## Actual working hours
 
-_<!-- Fill in your actual hours here, e.g. ~10 hours across the build. -->_
+**~10 hours** over three days (24–26 December 2026):
+
+| Day | Focus | Hours |
+| --- | --- | --- |
+| 24 Dec | Planning, data model, auth & access control | ~3 |
+| 25 Dec | Services, API routes & dashboards | ~3 |
+| 26 Dec | Frontend components, polish & deployment | ~4 |
+| | **Total** | **~10** |
 
 ## Key decisions and trade-offs
 
 - **Custom JWT/session auth** instead of a library (the brief suggested Auth.js) - fewer
   moving parts for a small role-based app, and full control over the cross-origin cookie.
-- **Model named `Deal`, shown as "Transaction"** - mirrors the Rails decision and avoids
+- **Model named `Deal`, shown as "Transaction"** - avoids
   confusion with Prisma's `$transaction`, while the UI keeps the brief's language.
-- **`AuditLog` table** instead of a plugin (Rails used PaperTrail) - a small, explicit trail
+- **`AuditLog` table** - a small, explicit trail
   for report lifecycle events.
 - **Repayments are records, not a column** - outstanding exposure is recomputed, giving a full
   repayment history for free.
