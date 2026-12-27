@@ -135,8 +135,8 @@ All code was read, verified and tested manually.
 
 ## Key decisions and trade-offs
 
-- **Custom JWT/session auth** instead of a library (the brief suggested Auth.js) - fewer
-  moving parts for a small role-based app, and full control over the cross-origin cookie.
+- **Custom JWT/session auth** instead of an auth library - fewer moving parts for a small
+  role-based app, and full control over the cross-origin cookie.
 - **Model named `Deal`, shown as "Transaction"** - avoids
   confusion with Prisma's `$transaction`, while the UI keeps the brief's language.
 - **`AuditLog` table** - a small, explicit trail
